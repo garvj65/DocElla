@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.1.0] - unreleased
+
+### Added
+
+- Evidence is marked on the page itself, and a flagged field explains why it was flagged.
+- Values are checked against their own label. A subtotal in the total field is now a conflict.
+- Table rows are verified only when their cells sit on the same line.
+- Demo mode and three sample documents, so the app runs without a key.
+- An evaluation set of 23 invented documents, a score for the review states, and a test for the live model.
+- Hindi digits, Hindi month names, Indian digit grouping and European decimal commas.
+- Day and month order is taken from the other dates in the document when they settle it.
+
+### Fixed
+
+- PDF evidence always said page 1 and quoted the start of the document.
+- The `conflicting` status existed but was never set.
+- Neighbouring numbers in a table row were read as one number.
+- Hindi vowel signs were removed before comparing, so different words matched.
+- `INV-7` was accepted as evidence in a document that says `INV-77`.
+- The document preview was blocked by the security headers in production builds.
+- Panels had no border or background, and the review page scrolled sideways on phones.
+
 ## [1.0.0] - 2026-08-12
 
 ### Added

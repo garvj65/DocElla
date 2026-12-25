@@ -104,7 +104,7 @@ changed and CORS is re-reviewed.
 ## Deployment smoke checklist
 
 - `/` returns the DocElla frontend.
-- `/api/health` returns status `ok` and version `1.0.0`.
+- `/api/health` returns status `ok` and version `1.1.0`.
 - `/api/schemas` lists Job Application and Basic Invoice.
 - An editable PDF can be generated.
 - A flattened PDF can be generated.

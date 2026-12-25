@@ -22,6 +22,7 @@ const { createGenericGroundingService } = await import(
 const cases = readdirSync(new URL("cases/", import.meta.url))
   .sort()
   .map((name) => JSON.parse(readFileSync(new URL(`cases/${name}`, import.meta.url), "utf8")));
+const baseline = JSON.parse(readFileSync(new URL("baseline.json", import.meta.url), "utf8"));
 const layoutProvider = createPdfDocumentLayoutProvider();
 const groundingService = createGenericGroundingService();
 const kinds = [
@@ -58,6 +59,17 @@ for (const split of option("split") ? [option("split")] : ["dev", "holdout"]) {
   console.log(
     `  all right values accepted: ${add(kinds.slice(0, 2), "good")} of ${add(kinds.slice(0, 2), "total")}; all wrong values flagged: ${add(wrongKinds, "good")} of ${add(wrongKinds, "total")}`,
   );
+  if (process.argv.includes("--check")) {
+    const minimum = baseline[split];
+    const right = add(kinds.slice(0, 2), "good");
+    const flagged = add(wrongKinds, "good");
+    if (right < minimum.rightAccepted || flagged < minimum.wrongFlagged) {
+      console.error(
+        `  below the baseline of ${minimum.rightAccepted} accepted and ${minimum.wrongFlagged} flagged`,
+      );
+      process.exitCode = 1;
+    }
+  }
   if (process.argv.includes("--failures")) {
     for (const item of outcomes) {
       const accepted = item.status === "verified";

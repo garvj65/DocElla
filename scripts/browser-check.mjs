@@ -1,6 +1,7 @@
 // Drives the production build in demo mode through a real browser.
 //
 //   npm run build && CHROME_PATH=/path/to/chrome node scripts/browser-check.mjs [screenshot-folder]
+/* global document */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { join } from "node:path";

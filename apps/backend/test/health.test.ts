@@ -15,7 +15,7 @@ describe("GET /api/health", () => {
       data: {
         service: "DocElla API",
         status: "ok",
-        version: "1.0.0",
+        version: "1.1.0",
       },
       meta: {
         requestId: response.headers["x-request-id"],

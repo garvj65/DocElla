@@ -82,17 +82,8 @@ export function PdfPagePreview({
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded border border-slate-200 bg-white">
-        <canvas
-          aria-label={`Page ${String(pageNumber)} of ${file.name}`}
-          className="block h-auto min-h-[320px] w-full"
-          ref={canvasRef}
-          role="img"
-        />
-        {pdf === undefined ? null : <EvidenceMarks evidence={evidence} pageNumber={pageNumber} />}
-      </div>
       {pdf === undefined ? null : (
-        <div className="mt-2 flex items-center justify-center gap-3 text-xs text-slate-700">
+        <div className="mb-2 flex items-center justify-center gap-3 text-xs text-slate-700">
           <button
             aria-label="Previous page"
             className={pageButtonClass}
@@ -118,6 +109,15 @@ export function PdfPagePreview({
           </button>
         </div>
       )}
+      <div className="relative overflow-hidden rounded border border-slate-200 bg-white">
+        <canvas
+          aria-label={`Page ${String(pageNumber)} of ${file.name}`}
+          className="block h-auto min-h-[320px] w-full"
+          ref={canvasRef}
+          role="img"
+        />
+        {pdf === undefined ? null : <EvidenceMarks evidence={evidence} pageNumber={pageNumber} />}
+      </div>
     </div>
   );
 }

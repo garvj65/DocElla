@@ -1,6 +1,6 @@
 # DocElla Evaluator Guide
 
-This page is the shortest route through the final DocElla 1.0.0 submission.
+This page is the shortest route through DocElla 1.1.0.
 
 ## What to evaluate
 
@@ -12,7 +12,11 @@ DocElla demonstrates three related document workflows in one application:
 
 The main technical focus is the boundary around AI extraction: provider output is never trusted directly. DocElla validates schemas and values locally, grounds evidence deterministically, exposes review states, and keeps PDF generation constrained to trusted templates.
 
-## Run locally
+## Fastest route: demo mode
+
+No key is needed. Follow [Try it without an API key](../README.md#try-it-without-an-api-key), then open **GST invoice**. One of its recorded answers is wrong. Select the status next to **Grand Total** to see the right figure on the page.
+
+## Run locally with a model
 
 Prerequisites: Node.js 24 and a Groq API key.
 

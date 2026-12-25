@@ -2,7 +2,7 @@
 
 ## Supported version
 
-Security fixes are currently prepared for the latest `1.0.x` release line after `v1.0.0` is
+Security fixes are currently prepared for the latest `1.1.x` release line after `v1.1.0` is
 published. Older development commits are not maintained as supported releases.
 
 ## Reporting a vulnerability

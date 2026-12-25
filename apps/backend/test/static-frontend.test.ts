@@ -67,7 +67,7 @@ describe("production frontend delivery", () => {
     expect(response.body.data).toEqual({
       service: "DocElla API",
       status: "ok",
-      version: "1.0.0",
+      version: "1.1.0",
     });
     expect(response.headers["cache-control"]).toBe("no-store");
   });

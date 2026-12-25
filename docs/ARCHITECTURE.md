@@ -1,6 +1,6 @@
 # Architecture
 
-DocElla 1.0.0 uses one production process and one public origin.
+DocElla 1.1.0 uses one production process and one public origin.
 
 ```text
 Browser

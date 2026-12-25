@@ -63,6 +63,14 @@ Provider input content is bounded, and HTTP 413 responses can retry with a small
 
 Grounding is computed locally from the document-layout result rather than trusting model-authored citations.
 
+For PDFs read locally, text is rebuilt into lines and cells with page positions. A field is checked in this order:
+
+1. Find its label at the start of a cell, then read the value after it, to its right, or below it.
+2. If that value agrees, the field is `verified`. If it differs, or the label appears with two values, the field is `conflicting`.
+3. If the label is not on the page, look for the value anywhere in the document.
+
+A label that only starts another label ("Total" and "Total Packages") is not a match. Values under a column heading can confirm a field but never contradict it. A numeric date such as 05/12/2026 is accepted only when another date in the document settles the day and month order.
+
 The successful response contains:
 
 - detected document metadata
