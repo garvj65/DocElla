@@ -29,6 +29,31 @@ const MONTHS = [
   ["december", "dec"],
 ] as const;
 
+const HINDI_MONTHS: readonly (readonly string[])[] = [
+  ["जनवरी"],
+  ["फरवरी", "फ़रवरी"],
+  ["मार्च"],
+  ["अप्रैल"],
+  ["मई"],
+  ["जून"],
+  ["जुलाई"],
+  ["अगस्त"],
+  ["सितंबर", "सितम्बर"],
+  ["अक्टूबर", "अक्तूबर"],
+  ["नवंबर", "नवम्बर"],
+  ["दिसंबर", "दिसम्बर"],
+];
+
+// Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam.
+const INDIC_ZEROES = [0x966, 0x9e6, 0xa66, 0xae6, 0xb66, 0xbe6, 0xc66, 0xce6, 0xd66] as const;
+
+export const toAsciiDigits = (value: string): string =>
+  value.replace(/\p{Nd}/gu, (digit) => {
+    const codePoint = digit.codePointAt(0) ?? 0;
+    const zero = INDIC_ZEROES.find((start) => codePoint >= start && codePoint < start + 10);
+    return zero === undefined ? digit : String(codePoint - zero);
+  });
+
 export const normalizeMinimal = (value: string): string =>
   value
     .normalize("NFKC")
@@ -39,9 +64,11 @@ export const normalizeMinimal = (value: string): string =>
     .trim();
 
 export const normalizeSearch = (value: string): string =>
-  value
+  toAsciiDigits(value)
     .normalize("NFKD")
-    .replace(/\p{Mark}/gu, "")
+    // Accents on Latin letters only. In Indic scripts a mark is a vowel, and removing it
+    // turns one word into another.
+    .replace(/[\u0300-\u036f]/gu, "")
     .replace(/[\u2018\u2019\u201a\u201b]/g, "'")
     .replace(/[\u201c\u201d\u201e\u201f]/g, '"')
     .replace(/[\u2010-\u2015\u2212]/g, "-")
@@ -64,7 +91,7 @@ export const extractCanonicalEmails = (source: string): readonly string[] => {
   return [...new Set(matches.map(normalizeEmail))];
 };
 
-export const digitsOnly = (value: string): string => value.replace(/\D/g, "");
+export const digitsOnly = (value: string): string => toAsciiDigits(value).replace(/\D/g, "");
 
 export const extractPhoneDigitSequences = (source: string): readonly string[] => {
   const matches = source.match(/\+?[\d][\d\s().-]{5,}\d/g) ?? [];
@@ -185,14 +212,92 @@ export const canonicalizeNumber = (value: unknown): number | undefined => {
   return negative ? -Math.abs(parsed) : parsed;
 };
 
+const currencyWords = new RegExp(
+  `(?<!\\p{L})(?:Rs\\.?|${[...CURRENCY_CODES].join("|")})(?!\\p{L})`,
+  "giu",
+);
+
+// Skips digits inside identifiers (GSTIN 29AAK...), dates and ranges.
+const NUMERIC_MENTION =
+  /(?<![\p{L}\p{N}.,/-])(\()?([+\-\u2212])?(\d(?:[\d,.\u00a0\u202f]*\d)?)(\))?(?![\d]|\p{L}{4}|[/.-]\d)/gu;
+
+const parseGroupedNumber = (token: string): number | undefined => {
+  const compact = token.replace(/[\u00a0\u202f]/g, "");
+  if (/^\d+(?:\.\d+)?$/.test(compact)) return Number(compact);
+  if (/^\d{1,3}(?:,\d{2,3})*,\d{3}(?:\.\d+)?$/.test(compact)) {
+    return Number(compact.replace(/,/g, ""));
+  }
+  if (/^\d+,\d{1,2}$/.test(compact) || /^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(compact)) {
+    return Number(compact.replace(/\./g, "").replace(",", "."));
+  }
+  if (/^\d{1,3}(?:\.\d{3}){2,}$/.test(compact)) return Number(compact.replace(/\./g, ""));
+  return undefined;
+};
+
 export const extractNumericMentions = (source: string): readonly number[] => {
-  const matches =
-    source.match(
-      /(?:[$\u20ac\u00a3\u00a5\u20b9]\s*)?(?:[A-Z]{3}\s*)?(?:\([+-]?\d[\d,\s]*(?:\.\d+)?\)|[+-]?\d[\d,\s]*(?:\.\d+)?)(?:\s*[A-Z]{3})?/g,
-    ) ?? [];
-  return matches
-    .map((mention) => canonicalizeNumber(mention))
-    .filter((value): value is number => value !== undefined);
+  const text = toAsciiDigits(source).replace(currencyWords, (word) => " ".repeat(word.length));
+  return [...text.matchAll(NUMERIC_MENTION)].flatMap(([, open, sign, token, close]) => {
+    const parsed = parseGroupedNumber(token ?? "");
+    if (parsed === undefined) return [];
+    const negative = (open !== undefined && close !== undefined) || (sign ?? "+") !== "+";
+    return [negative ? -parsed : parsed];
+  });
+};
+
+export type NumericDateOrder = "dmy" | "mdy";
+
+export interface DateMention {
+  // One entry when the date can be read one way, two when day and month are interchangeable.
+  readonly iso: readonly string[];
+}
+
+const monthNumbers = new Map<string, number>(
+  MONTHS.flatMap((names, index) => [
+    ...names.map((name) => [name, index + 1] as const),
+    ...(HINDI_MONTHS[index] ?? []).map((name) => [name.normalize("NFKD"), index + 1] as const),
+  ]).concat([["sept", 9]]),
+);
+
+const DATE_MENTION =
+  /(?<![\p{L}\p{N}])(?:(?<y1>\d{4})[-/.](?<m1>\d{1,2})[-/.](?<d1>\d{1,2})|(?<a>\d{1,2})[-/.](?<b>\d{1,2})[-/.](?<y2>\d{4})|(?<d3>\d{1,2})(?:st|nd|rd|th)?[\s.-]+(?<w3>\p{L}[\p{L}\p{M}]{2,})[\s.,-]+(?<y3>\d{4})|(?<w4>\p{L}[\p{L}\p{M}]{2,})[\s.-]+(?<d4>\d{1,2})(?:st|nd|rd|th)?[\s,]+(?<y4>\d{4}))(?![\p{L}\p{N}])/giu;
+
+const toIso = (year: number, month: number, day: number): string | undefined => {
+  const iso = `${String(year)}-${pad2(month)}-${pad2(day)}`;
+  return parseIsoDate(iso) === undefined ? undefined : iso;
+};
+
+export const parseDateMentions = (
+  source: string,
+  order?: NumericDateOrder,
+): readonly DateMention[] =>
+  [...toAsciiDigits(source).normalize("NFKD").matchAll(DATE_MENTION)].flatMap(({ groups = {} }) => {
+    const { a, b, d1, d3, d4, m1, w3, w4, y1, y2, y3, y4 } = groups;
+    let readings: readonly (string | undefined)[];
+    if (y1 !== undefined) {
+      readings = [toIso(Number(y1), Number(m1), Number(d1))];
+    } else if (y2 !== undefined) {
+      const dayFirst = toIso(Number(y2), Number(b), Number(a));
+      const monthFirst = toIso(Number(y2), Number(a), Number(b));
+      readings =
+        order === "dmy" ? [dayFirst] : order === "mdy" ? [monthFirst] : [dayFirst, monthFirst];
+    } else {
+      const month = monthNumbers.get((w3 ?? w4 ?? "").toLowerCase());
+      readings = month === undefined ? [] : [toIso(Number(y3 ?? y4), month, Number(d3 ?? d4))];
+    }
+    const iso = [...new Set(readings.filter((item): item is string => item !== undefined))];
+    return iso.length === 0 ? [] : [{ iso }];
+  });
+
+export const inferNumericDateOrder = (source: string): NumericDateOrder | undefined => {
+  let dayFirst = false;
+  let monthFirst = false;
+  for (const { groups = {} } of toAsciiDigits(source).matchAll(DATE_MENTION)) {
+    if (groups.y2 === undefined) continue;
+    dayFirst ||= Number(groups.a) > 12 && Number(groups.b) <= 12;
+    monthFirst ||= Number(groups.b) > 12 && Number(groups.a) <= 12;
+  }
+  if (dayFirst === monthFirst) return undefined;
+  return dayFirst ? "dmy" : "mdy";
 };
 
 export const numbersMatch = (actual: number, expected: number): boolean =>

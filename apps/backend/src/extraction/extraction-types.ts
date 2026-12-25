@@ -5,6 +5,8 @@ import type {
   FieldReviewMap,
 } from "@docella/schemas";
 
+import type { PdfTextLine } from "./pdf-text-lines.js";
+
 export interface PdfTextExtractionOptions {
   readonly maxInputCharacters: number;
   readonly maxPages?: number;
@@ -14,6 +16,7 @@ export interface PdfTextExtractionOptions {
 }
 
 export interface PdfTextExtractionResult {
+  readonly lines?: readonly PdfTextLine[];
   readonly text: string;
   readonly pageCount: number;
   readonly characterCount: number;

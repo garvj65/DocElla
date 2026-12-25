@@ -18,23 +18,22 @@ import type {
   DocumentLayoutRegion,
   DocumentLayoutResult,
 } from "../document-layout/document-layout-types.js";
-import {
-  buildDateCandidates,
-  canonicalizeNumber,
-  digitsOnly,
-  extractNumericMentions,
-  normalizeEmail,
-  normalizeMinimal,
-  normalizeSearch,
-  numbersMatch,
-  parseIsoDate,
-} from "../grounding/normalization.js";
+import { inferNumericDateOrder, type NumericDateOrder } from "../grounding/normalization.js";
 import type { GenericGroundingService } from "./generic-extraction-types.js";
+import { findLabelledAreas, type LabelledArea } from "./label-evidence.js";
+import {
+  holdsValueOfType,
+  isWrappingType,
+  matchValue,
+  type MatchQuality,
+} from "./value-matching.js";
 
 const CONFIDENCE = {
+  conflicting: 0.3,
   lowOcr: 0.55,
   missing: 0,
   needsReview: 0.25,
+  unclear: 0.6,
   verified: 0.95,
 } as const;
 
@@ -44,9 +43,25 @@ interface EvidenceCandidate {
   readonly text: string;
 }
 
+interface EvidenceRow {
+  readonly cells: readonly EvidenceCandidate[];
+  readonly summary: EvidenceCandidate;
+}
+
+interface EvidenceIndex {
+  // Smallest pieces first: table cells and the cells of each PDF line.
+  readonly cells: readonly EvidenceCandidate[];
+  readonly dateOrder: NumericDateOrder | undefined;
+  readonly layout: DocumentLayoutResult;
+  readonly rows: readonly EvidenceRow[];
+  // Whole lines and wrapped blocks, for text that runs past one cell.
+  readonly wrapped: readonly EvidenceCandidate[];
+}
+
 interface MatchedEvidence {
   readonly anchors: readonly GenericEvidenceAnchor[];
   readonly lowOcr: boolean;
+  readonly quality: MatchQuality;
 }
 
 const roundTwo = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
@@ -64,26 +79,47 @@ const defaultLocation = (layout: DocumentLayoutResult): GenericEvidenceLocation 
   }
 };
 
-const candidatesFromLayout = (layout: DocumentLayoutResult): readonly EvidenceCandidate[] => {
-  const candidates: EvidenceCandidate[] = layout.paragraphs.map((paragraph) => ({
-    regions: paragraph.regions,
-    text: paragraph.content,
+const toCandidate = (item: {
+  readonly confidence?: number;
+  readonly content: string;
+  readonly regions: readonly DocumentLayoutRegion[];
+}): EvidenceCandidate =>
+  item.confidence === undefined
+    ? { regions: item.regions, text: item.content }
+    : { confidence: item.confidence, regions: item.regions, text: item.content };
+
+const buildEvidenceIndex = (layout: DocumentLayoutResult): EvidenceIndex => {
+  const lines = layout.lines ?? [];
+  const paragraphs = layout.paragraphs.map(toCandidate);
+  const rows: EvidenceRow[] = lines.map((line) => ({
+    cells: line.segments.map(toCandidate),
+    summary: toCandidate(line),
   }));
 
   for (const table of layout.tables) {
+    const byRow = new Map<number, EvidenceCandidate[]>();
     for (const cell of table.cells) {
-      candidates.push(
-        cell.confidence === undefined
-          ? { regions: cell.regions, text: cell.content }
-          : { confidence: cell.confidence, regions: cell.regions, text: cell.content },
-      );
+      byRow.set(cell.rowIndex, [...(byRow.get(cell.rowIndex) ?? []), toCandidate(cell)]);
+    }
+    for (const cells of byRow.values()) {
+      const [first] = cells;
+      if (first === undefined) continue;
+      rows.push({ cells, summary: { ...first, text: cells.map((cell) => cell.text).join(" ") } });
     }
   }
 
-  if (candidates.length === 0) {
-    candidates.push({ regions: [], text: layout.content });
-  }
-  return candidates;
+  const cells = [
+    ...(lines.length > 0 ? [] : paragraphs),
+    ...rows.flatMap((row) => row.cells),
+  ].filter((candidate) => candidate.text.trim().length > 0);
+
+  return {
+    cells: cells.length > 0 ? cells : [{ regions: [], text: layout.content }],
+    dateOrder: inferNumericDateOrder(layout.content),
+    layout,
+    rows,
+    wrapped: lines.length > 0 ? [...lines.map(toCandidate), ...paragraphs] : [],
+  };
 };
 
 const anchorFromCandidate = (
@@ -104,61 +140,6 @@ const anchorFromCandidate = (
     : { ...withPolygon, providerConfidence: candidate.confidence };
 };
 
-const matchesText = (value: string, candidate: string): boolean => {
-  const minimalValue = normalizeMinimal(value);
-  if (minimalValue.length === 0) return false;
-  if (normalizeMinimal(candidate).includes(minimalValue)) return true;
-  const searchValue = normalizeSearch(value);
-  return searchValue.length > 0 && normalizeSearch(candidate).includes(searchValue);
-};
-
-const matchesDate = (value: string, candidate: string): boolean => {
-  const date = parseIsoDate(value);
-  return (
-    date !== undefined &&
-    buildDateCandidates(date).some((dateCandidate) => matchesText(dateCandidate, candidate))
-  );
-};
-
-const matchesNumber = (value: number, candidate: string): boolean =>
-  extractNumericMentions(candidate).some((mention) => numbersMatch(mention, value));
-
-const matchesBoolean = (value: boolean, candidate: string): boolean => {
-  const normalized = normalizeSearch(candidate);
-  const values = value ? ["true", "yes", "checked"] : ["false", "no", "unchecked"];
-  return values.some((item) => normalized === item || normalized.includes(` ${item} `));
-};
-
-const candidateMatches = (
-  field: DiscoveredField,
-  value: GenericScalarValue,
-  candidate: EvidenceCandidate,
-): boolean => {
-  switch (field.valueType) {
-    case "email":
-      return normalizeEmail(candidate.text).includes(normalizeEmail(String(value)));
-    case "phone": {
-      const expected = digitsOnly(String(value));
-      return expected.length >= 7 && digitsOnly(candidate.text).includes(expected);
-    }
-    case "date":
-      return matchesDate(String(value), candidate.text);
-    case "number":
-    case "currency": {
-      const expected = canonicalizeNumber(value);
-      return expected !== undefined && matchesNumber(expected, candidate.text);
-    }
-    case "boolean":
-      return typeof value === "boolean" && matchesBoolean(value, candidate.text);
-    case "text":
-    case "long_text":
-    case "address":
-    case "identifier":
-    case "select":
-      return matchesText(String(value), candidate.text);
-  }
-};
-
 const deduplicateAnchors = (
   anchors: readonly GenericEvidenceAnchor[],
 ): readonly GenericEvidenceAnchor[] => {
@@ -169,19 +150,43 @@ const deduplicateAnchors = (
   return [...unique.values()].slice(0, GENERIC_DOCUMENT_LIMITS.maxEvidenceItemsPerValue);
 };
 
-const matchScalar = (
+const bestQuality = (qualities: readonly MatchQuality[]): MatchQuality =>
+  (["exact", "ambiguous", "partial"] as const).find((quality) => qualities.includes(quality)) ??
+  "none";
+
+const isLowOcr = (candidate: EvidenceCandidate): boolean =>
+  candidate.confidence !== undefined && candidate.confidence < 0.5;
+
+const matchCandidates = (
   field: DiscoveredField,
   value: GenericScalarValue,
   candidates: readonly EvidenceCandidate[],
-  layout: DocumentLayoutResult,
+  index: EvidenceIndex,
 ): MatchedEvidence => {
-  const matched = candidates.filter((candidate) => candidateMatches(field, value, candidate));
+  const matches = candidates.map((candidate) => ({
+    candidate,
+    quality: matchValue(field.valueType, value, candidate.text, index.dateOrder),
+  }));
+  const quality = bestQuality(matches.map((match) => match.quality));
+  const best = matches.filter((match) => match.quality === quality && quality !== "none");
   return {
-    anchors: deduplicateAnchors(matched.map((candidate) => anchorFromCandidate(candidate, layout))),
-    lowOcr: matched.some(
-      (candidate) => candidate.confidence !== undefined && candidate.confidence < 0.5,
+    anchors: deduplicateAnchors(
+      best.map(({ candidate }) => anchorFromCandidate(candidate, index.layout)),
     ),
+    lowOcr: best.some(({ candidate }) => isLowOcr(candidate)),
+    quality,
   };
+};
+
+const matchScalar = (
+  field: DiscoveredField,
+  value: GenericScalarValue,
+  index: EvidenceIndex,
+): MatchedEvidence => {
+  const direct = matchCandidates(field, value, index.cells, index);
+  if (direct.quality === "exact" || !isWrappingType(field.valueType)) return direct;
+  const wrapped = matchCandidates(field, value, index.wrapped, index);
+  return bestQuality([direct.quality, wrapped.quality]) === direct.quality ? direct : wrapped;
 };
 
 const missingReview = (): GenericValueReview => ({
@@ -193,17 +198,86 @@ const missingReview = (): GenericValueReview => ({
 const isScalarArray = (value: GenericFieldValue): value is readonly GenericScalarValue[] =>
   Array.isArray(value);
 
+const REVIEW_MESSAGES: Readonly<Record<Exclude<MatchQuality, "exact">, string>> = {
+  ambiguous: "The source date can be read two ways. Check the day and month.",
+  none: "One or more extracted values could not be grounded in source evidence.",
+  partial: "Some characters in this part of the PDF could not be read. Compare with the page.",
+};
+
+const reviewLabelledValue = (
+  field: DiscoveredField,
+  value: GenericScalarValue,
+  areas: readonly LabelledArea[],
+  index: EvidenceIndex,
+): GenericValueReview | undefined => {
+  const judged = areas.map((area) => ({
+    area,
+    quality: matchValue(field.valueType, value, area.text, index.dateOrder),
+  }));
+  const supporting = judged.filter(({ quality }) => quality !== "none");
+  const opposing = judged.filter(
+    ({ area, quality }) =>
+      quality === "none" && area.canContradict && holdsValueOfType(field.valueType, area.text),
+  );
+  const anchorsOf = (items: typeof judged): readonly GenericEvidenceAnchor[] =>
+    deduplicateAnchors(
+      items.map(({ area }) => anchorFromCandidate(toCandidate(area.source), index.layout)),
+    );
+
+  if (opposing.length > 0) {
+    if (supporting.length > 0) {
+      return {
+        confidence: CONFIDENCE.conflicting,
+        evidence: anchorsOf([...supporting, ...opposing]),
+        message: `The document shows more than one value for "${field.label}".`,
+        status: "conflicting",
+      };
+    }
+    const elsewhere = matchScalar(field, value, index);
+    return elsewhere.quality === "none"
+      ? {
+          confidence: CONFIDENCE.needsReview,
+          evidence: anchorsOf(opposing),
+          message: `This value is not in the document. "${field.label}" shows something else.`,
+          status: "needs_review",
+        }
+      : {
+          confidence: CONFIDENCE.conflicting,
+          evidence: anchorsOf(opposing),
+          message: `The document shows a different value next to "${field.label}".`,
+          status: "conflicting",
+        };
+  }
+
+  const quality = bestQuality(supporting.map((item) => item.quality));
+  if (quality === "none") return undefined;
+  const evidence = anchorsOf(supporting.filter((item) => item.quality === quality));
+  return quality === "exact"
+    ? { confidence: CONFIDENCE.verified, evidence, status: "verified" }
+    : {
+        confidence: CONFIDENCE.unclear,
+        evidence,
+        message: REVIEW_MESSAGES[quality],
+        status: "needs_review",
+      };
+};
+
 const reviewValue = (
   field: DiscoveredField,
   value: GenericFieldValue,
-  candidates: readonly EvidenceCandidate[],
-  layout: DocumentLayoutResult,
+  areas: readonly LabelledArea[],
+  index: EvidenceIndex,
 ): GenericValueReview => {
   if (value === null) return missingReview();
+  if (!isScalarArray(value)) {
+    const labelled = reviewLabelledValue(field, value, areas, index);
+    if (labelled !== undefined) return labelled;
+  }
+
   const values = isScalarArray(value) ? value : [value];
-  const matches = values.map((item) => matchScalar(field, item, candidates, layout));
+  const matches = values.map((item) => matchScalar(field, item, index));
   const anchors = deduplicateAnchors(matches.flatMap((match) => match.anchors));
-  const supportedValues = matches.filter((match) => match.anchors.length > 0).length;
+  const supportedValues = matches.filter((match) => match.quality === "exact").length;
 
   if (supportedValues === values.length && anchors.length > 0) {
     const lowOcr = matches.some((match) => match.lowOcr);
@@ -215,13 +289,14 @@ const reviewValue = (
     return lowOcr ? { ...review, message: "The source evidence has low OCR confidence." } : review;
   }
 
+  const unclear = matches.find((match) => match.quality !== "exact")?.quality ?? "none";
   return {
     confidence:
       supportedValues === 0
         ? CONFIDENCE.needsReview
         : roundTwo((CONFIDENCE.verified * supportedValues) / values.length),
     evidence: anchors,
-    message: "One or more extracted values could not be grounded in source evidence.",
+    message: REVIEW_MESSAGES[unclear === "exact" ? "none" : unclear],
     status: "needs_review",
   };
 };
@@ -235,12 +310,33 @@ const tableCellField = (valueType: DiscoveredField["valueType"]): DiscoveredFiel
   valueType: valueType === "long_text" || valueType === "select" ? "text" : valueType,
 });
 
+interface TableCell {
+  readonly field: DiscoveredField;
+  readonly value: GenericScalarValue;
+}
+
+const holdsCells = (
+  row: EvidenceRow,
+  cells: readonly TableCell[],
+  index: EvidenceIndex,
+): boolean => {
+  const unused = [...row.cells];
+  return cells.every(({ field, value }) => {
+    const position = unused.findIndex(
+      (candidate) =>
+        matchValue(field.valueType, value, candidate.text, index.dateOrder) === "exact",
+    );
+    if (position < 0) return false;
+    unused.splice(position, 1);
+    return true;
+  });
+};
+
 const reviewTable = (
   schema: DiscoveredDocumentSchema,
   tableId: string,
   rows: readonly Readonly<Record<string, GenericTableCellValue>>[],
-  candidates: readonly EvidenceCandidate[],
-  layout: DocumentLayoutResult,
+  index: EvidenceIndex,
 ): GenericTableReview => {
   if (rows.length === 0) {
     return { confidence: 0, evidence: [], rowCount: 0, status: "missing" };
@@ -256,20 +352,53 @@ const reviewTable = (
   let supportedCells = 0;
   let lowOcr = false;
 
+  let scatteredRows = 0;
+
   for (const row of rows) {
-    for (const column of table.columns) {
+    const cells = table.columns.flatMap((column) => {
       const value = row[column.id];
-      if (value === null || value === undefined) continue;
-      populatedCells += 1;
-      const match = matchScalar(tableCellField(column.valueType), value, candidates, layout);
-      if (match.anchors.length > 0) supportedCells += 1;
-      lowOcr ||= match.lowOcr;
-      evidence.push(...match.anchors);
+      return value === null || value === undefined
+        ? []
+        : [{ field: tableCellField(column.valueType), value }];
+    });
+    if (cells.length === 0) continue;
+    populatedCells += cells.length;
+
+    const matches = cells.map(({ field, value }) => ({
+      field,
+      match: matchScalar(field, value, index),
+    }));
+    supportedCells += matches.filter(({ match }) => match.quality === "exact").length;
+    lowOcr ||= matches.some(({ match }) => match.lowOcr);
+
+    // Long text can wrap onto the next line, so only the other cells must share a row.
+    const anchored = cells.filter(({ field }) => !isWrappingType(field.valueType));
+    const mustShareRow = anchored.length > 0 ? anchored : cells;
+    const home = index.rows.find((candidate) => holdsCells(candidate, cells, index));
+    const partialHome =
+      home ??
+      index.rows.find((candidate) => {
+        const text = cells.filter(({ field }) => isWrappingType(field.valueType));
+        const textOnAnyRow = text.some(({ field, value }) =>
+          index.rows.some((other) => holdsCells(other, [{ field, value }], index)),
+        );
+        return !textOnAnyRow && holdsCells(candidate, mustShareRow, index);
+      });
+    if (partialHome !== undefined) {
+      evidence.push(anchorFromCandidate(partialHome.summary, index.layout));
+    } else {
+      if (index.rows.length > 0) scatteredRows += 1;
+      evidence.push(...matches.flatMap(({ match }) => match.anchors));
     }
   }
 
   const anchors = deduplicateAnchors(evidence);
-  if (populatedCells > 0 && supportedCells === populatedCells && anchors.length > 0) {
+  if (
+    scatteredRows === 0 &&
+    populatedCells > 0 &&
+    supportedCells === populatedCells &&
+    anchors.length > 0
+  ) {
     const review = {
       confidence: lowOcr ? CONFIDENCE.lowOcr : CONFIDENCE.verified,
       evidence: anchors,
@@ -285,7 +414,10 @@ const reviewTable = (
         ? CONFIDENCE.needsReview
         : roundTwo((CONFIDENCE.verified * supportedCells) / populatedCells),
     evidence: anchors,
-    message: "One or more table cells could not be grounded in source evidence.",
+    message:
+      supportedCells === populatedCells && scatteredRows > 0
+        ? "The values are in the document, but some were not found together on the same row."
+        : "One or more table cells could not be grounded in source evidence.",
     rowCount: rows.length,
     status: "needs_review",
   };
@@ -324,7 +456,10 @@ const warningForField = (fieldId: string, review: GenericValueReview): GenericDo
 
 export const createGenericGroundingService = (): GenericGroundingService => ({
   ground: ({ documentSchema, inputTruncated, layout, values }): GenericDocumentExtractionResult => {
-    const candidates = candidatesFromLayout(layout);
+    const index = buildEvidenceIndex(layout);
+    const labels = documentSchema.sections.flatMap((section) =>
+      section.fields.map((field) => ({ id: field.id, label: field.label })),
+    );
     const fieldReviews: Record<string, GenericValueReview> = {};
     const tableReviews: Record<string, GenericTableReview> = {};
     const warnings: GenericDocumentWarning[] = [];
@@ -334,7 +469,13 @@ export const createGenericGroundingService = (): GenericGroundingService => ({
     for (const section of documentSchema.sections) {
       for (const field of section.fields) {
         const value = values.fields[field.id] ?? null;
-        const review = reviewValue(field, value, candidates, layout);
+        const areas = findLabelledAreas(
+          field,
+          labels.filter((item) => item.id !== field.id).map((item) => item.label),
+          layout.lines ?? [],
+          layout.paragraphs,
+        );
+        const review = reviewValue(field, value, areas, index);
         fieldReviews[field.id] = review;
         if (value !== null || field.required) {
           included += 1;
@@ -346,7 +487,7 @@ export const createGenericGroundingService = (): GenericGroundingService => ({
 
     for (const table of documentSchema.tables) {
       const rows = values.tables[table.id] ?? [];
-      const review = reviewTable(documentSchema, table.id, rows, candidates, layout);
+      const review = reviewTable(documentSchema, table.id, rows, index);
       tableReviews[table.id] = review;
       included += 1;
       score += review.confidence;

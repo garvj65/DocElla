@@ -1,0 +1,142 @@
+{
+  "documentSchema": {
+    "documentType": "invoice",
+    "documentTypeLabel": "Invoice",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "invoice_number",
+            "label": "Invoice number",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "issued",
+            "label": "Issued",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "due",
+            "label": "Due",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "client",
+            "label": "Client",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "subtotal",
+            "label": "Subtotal",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "tax",
+            "label": "Tax",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "amount_due",
+            "label": "Amount due",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "discount",
+            "label": "Discount",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "description": "",
+            "id": "description",
+            "label": "Particulars",
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "quantity",
+            "label": "Quantity",
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "amount",
+            "label": "Amount",
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "description": "",
+        "id": "items",
+        "label": "Work"
+      }
+    ],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "invoice_number": "PXL-20418",
+      "issued": "2026-12-14",
+      "due": "2027-01-13",
+      "client": "Terrace Garden Restaurants",
+      "subtotal": 64000,
+      "tax": 11520,
+      "amount_due": 75520,
+      "discount": null
+    },
+    "tables": {
+      "items": [
+        {
+          "description": "Menu photography",
+          "quantity": 2,
+          "amount": 40000
+        },
+        {
+          "description": "Photo retouching",
+          "quantity": 24,
+          "amount": 24000
+        }
+      ]
+    }
+  },
+  "file": "documents/holdout-01-card-invoice.pdf",
+  "id": "holdout-01-card-invoice",
+  "note": "Labels sit above their values in a card grid.",
+  "split": "holdout"
+}

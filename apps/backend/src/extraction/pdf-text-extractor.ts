@@ -13,6 +13,7 @@ import type {
   PdfTextExtractionResult,
   PdfTextExtractor,
 } from "./extraction-types.js";
+import { buildPdfTextLines, type PdfTextLine, type PdfViewportLike } from "./pdf-text-lines.js";
 
 interface PdfTextContent {
   readonly items: readonly unknown[];
@@ -20,6 +21,7 @@ interface PdfTextContent {
 
 interface PdfPageProxy {
   readonly getTextContent: () => Promise<PdfTextContent>;
+  readonly getViewport?: (options: { readonly scale: number }) => PdfViewportLike;
 }
 
 export interface PdfDocumentProxyLike {
@@ -113,7 +115,7 @@ const mapPdfError = (error: unknown): AppError => {
 };
 
 const defaultLoadDocument = (pdfBytes: Uint8Array): PdfLoadingTaskLike =>
-  getDocument({ data: pdfBytes });
+  getDocument({ data: pdfBytes, verbosity: 0 });
 
 const cleanupPdf = async (
   loadingTask: PdfLoadingTaskLike | undefined,
@@ -192,6 +194,7 @@ export const createPdfTextExtractor = ({
       }
 
       const pageTexts: string[] = [];
+      const lines: PdfTextLine[] = [];
       let characterCount = 0;
 
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
@@ -219,6 +222,10 @@ export const createPdfTextExtractor = ({
         }
 
         pageTexts.push(nextText);
+        const viewport = page.getViewport?.({ scale: 1 });
+        if (viewport !== undefined) {
+          lines.push(...buildPdfTextLines(content.items, viewport, pageNumber));
+        }
       }
 
       throwIfAborted(signal);
@@ -235,6 +242,7 @@ export const createPdfTextExtractor = ({
 
       return {
         characterCount: text.length,
+        ...(lines.length === 0 ? {} : { lines }),
         pageCount: pdf.numPages,
         text,
       };

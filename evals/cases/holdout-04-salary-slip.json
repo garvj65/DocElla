@@ -1,0 +1,100 @@
+{
+  "documentSchema": {
+    "documentType": "payslip",
+    "documentTypeLabel": "Salary Slip",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "employee",
+            "label": "Employee Name",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "employee_id",
+            "label": "Employee ID",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "basic",
+            "label": "Basic",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "hra",
+            "label": "HRA",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "pf",
+            "label": "Provident Fund",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "professional_tax",
+            "label": "Professional Tax",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "net_pay",
+            "label": "Net Pay",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "bonus",
+            "label": "Bonus",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "employee": "Farhan Qureshi",
+      "employee_id": "E-2207",
+      "basic": 30000,
+      "hra": 12000,
+      "pf": 3600,
+      "professional_tax": 200,
+      "net_pay": 38200,
+      "bonus": null
+    },
+    "tables": {}
+  },
+  "file": "documents/holdout-04-salary-slip.pdf",
+  "id": "holdout-04-salary-slip",
+  "note": "Earnings and deductions run side by side on the same rows.",
+  "split": "holdout"
+}

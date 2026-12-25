@@ -1,0 +1,91 @@
+{
+  "documentSchema": {
+    "documentType": "purchase_order",
+    "documentTypeLabel": "Purchase Order",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "po_number",
+            "label": "PO Number",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "order_date",
+            "label": "Order Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "vendor_address",
+            "label": "Vendor",
+            "repeatable": false,
+            "required": false,
+            "valueType": "address"
+          },
+          {
+            "description": "",
+            "id": "ship_address",
+            "label": "Ship To",
+            "repeatable": false,
+            "required": false,
+            "valueType": "address"
+          },
+          {
+            "description": "",
+            "id": "contact_email",
+            "label": "Contact",
+            "repeatable": false,
+            "required": false,
+            "valueType": "email"
+          },
+          {
+            "description": "",
+            "id": "contact_phone",
+            "label": "Phone",
+            "repeatable": false,
+            "required": false,
+            "valueType": "phone"
+          },
+          {
+            "description": "",
+            "id": "order_value",
+            "label": "Order Value",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "po_number": "PO-55218",
+      "order_date": "2026-09-30",
+      "vendor_address": "Kaveri Paper Mills 22 Mill Road Erode 638001",
+      "ship_address": "Nimbus Learning Centre 9 Church Street Bengaluru 560001",
+      "contact_email": "stores@nimbuslearning.example",
+      "contact_phone": "+91 80 5550 1420",
+      "order_value": 38640
+    },
+    "tables": {}
+  },
+  "file": "documents/dev-05-purchase-order.pdf",
+  "id": "dev-05-purchase-order",
+  "note": "Two address blocks side by side.",
+  "split": "dev"
+}

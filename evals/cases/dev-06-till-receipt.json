@@ -1,0 +1,138 @@
+{
+  "documentSchema": {
+    "documentType": "receipt",
+    "documentTypeLabel": "Receipt",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "store",
+            "label": "Store",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "bill_number",
+            "label": "Bill No",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "bill_date",
+            "label": "Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "subtotal",
+            "label": "Subtotal",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "tax",
+            "label": "GST 5%",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "total",
+            "label": "Total",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "tip",
+            "label": "Tip",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "description": "",
+            "id": "description",
+            "label": "Description",
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "quantity",
+            "label": "Qty",
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "amount",
+            "label": "Amount",
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "description": "",
+        "id": "items",
+        "label": "Items"
+      }
+    ],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "store": "Corner Brew Cafe",
+      "bill_number": "00871",
+      "bill_date": "2026-11-23",
+      "subtotal": 610,
+      "tax": 30.5,
+      "total": 640.5,
+      "tip": null
+    },
+    "tables": {
+      "items": [
+        {
+          "description": "Filter coffee",
+          "quantity": 3,
+          "amount": 180
+        },
+        {
+          "description": "Masala dosa",
+          "quantity": 2,
+          "amount": 240
+        },
+        {
+          "description": "Fresh lime soda",
+          "quantity": 2,
+          "amount": 190
+        }
+      ]
+    }
+  },
+  "file": "documents/dev-06-till-receipt.pdf",
+  "id": "dev-06-till-receipt",
+  "note": "Narrow monospaced till receipt with close quantities and prices.",
+  "split": "dev"
+}

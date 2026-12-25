@@ -1,0 +1,73 @@
+{
+  "documentSchema": {
+    "documentType": "invoice",
+    "documentTypeLabel": "Rechnung",
+    "language": "de",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "invoice_number",
+            "label": "Rechnungsnummer",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "invoice_date",
+            "label": "Rechnungsdatum",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "net",
+            "label": "Nettobetrag",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "vat",
+            "label": "MwSt.",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "gross",
+            "label": "Gesamtbetrag",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "invoice_number": "RE-2026-551",
+      "invoice_date": "2026-11-20",
+      "net": 2450,
+      "vat": 465.5,
+      "gross": 2915.5
+    },
+    "tables": {}
+  },
+  "file": "documents/holdout-08-german-invoice.pdf",
+  "id": "holdout-08-german-invoice",
+  "note": "Comma as the decimal mark, full stop as the thousands mark.",
+  "split": "holdout"
+}

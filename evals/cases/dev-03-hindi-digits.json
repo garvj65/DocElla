@@ -1,0 +1,73 @@
+{
+  "documentSchema": {
+    "documentType": "invoice",
+    "documentTypeLabel": "Invoice",
+    "language": "hi",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "receipt_number",
+            "label": "रसीद क्रमांक",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "receipt_date",
+            "label": "दिनांक",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "name",
+            "label": "नाम",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "amount",
+            "label": "राशि",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "balance",
+            "label": "शेष",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "receipt_number": "५२७",
+      "receipt_date": "2026-12-15",
+      "name": "सीता देवी",
+      "amount": 11800,
+      "balance": 2450
+    },
+    "tables": {}
+  },
+  "file": "documents/dev-03-hindi-digits.pdf",
+  "id": "dev-03-hindi-digits",
+  "note": "Amounts and date written in Devanagari digits.",
+  "split": "dev"
+}

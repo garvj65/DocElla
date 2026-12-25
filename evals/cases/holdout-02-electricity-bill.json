@@ -1,0 +1,109 @@
+{
+  "documentSchema": {
+    "documentType": "utility_bill",
+    "documentTypeLabel": "Utility Bill",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "consumer_number",
+            "label": "Consumer No",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "bill_date",
+            "label": "Bill Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "previous_reading",
+            "label": "Previous Reading",
+            "repeatable": false,
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "current_reading",
+            "label": "Current Reading",
+            "repeatable": false,
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "units",
+            "label": "Units Consumed",
+            "repeatable": false,
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "fixed_charge",
+            "label": "Fixed Charge",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "energy_charge",
+            "label": "Energy Charge",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "amount_payable",
+            "label": "Amount Payable",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "arrears",
+            "label": "Arrears",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "consumer_number": "4471902836",
+      "bill_date": "2026-11-26",
+      "previous_reading": 18452,
+      "current_reading": 18791,
+      "units": 339,
+      "fixed_charge": 210,
+      "energy_charge": 2373,
+      "amount_payable": 2583,
+      "arrears": null
+    },
+    "tables": {}
+  },
+  "file": "documents/holdout-02-electricity-bill.pdf",
+  "id": "holdout-02-electricity-bill",
+  "note": "Meter readings and money share the page.",
+  "split": "holdout"
+}
