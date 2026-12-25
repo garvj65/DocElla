@@ -133,6 +133,6 @@ For scanned/multi-format workflows, bounded content is sent to the configured OC
 
 ## Deliberate non-goals
 
-The final submission does not claim to be a multi-tenant SaaS platform. It intentionally does not include authentication, tenant isolation, persistent document storage, distributed queues, distributed rate limiting, or arbitrary user-uploaded PDF templates.
+DocElla does not claim to be a multi-tenant SaaS platform. It intentionally does not include authentication, tenant isolation, persistent document storage, distributed queues, distributed rate limiting, or arbitrary user-uploaded PDF templates.
 
 Those are production-platform concerns beyond the core problem demonstrated here: reliable document ingestion, AI-assisted structured extraction, deterministic review/grounding, and controlled PDF generation.

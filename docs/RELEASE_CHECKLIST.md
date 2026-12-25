@@ -1,6 +1,6 @@
 # DocElla 1.0.0 Production Release Checklist
 
-This checklist is for publishing a hosted production release and creating the `v1.0.0` Git tag. It is **not** a statement that the local/Docker project submission is incomplete.
+This checklist is for publishing a hosted production release and creating the `v1.0.0` Git tag.
 
 For project evaluation, use [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md). Automated code, build, and container gates run in GitHub Actions; deployment-specific checks below apply only when a public hosting target is being configured.
 
