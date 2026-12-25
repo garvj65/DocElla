@@ -22,10 +22,13 @@ import { inferNumericDateOrder, type NumericDateOrder } from "../grounding/norma
 import type { GenericGroundingService } from "./generic-extraction-types.js";
 import { findLabelledAreas, type LabelledArea } from "./label-evidence.js";
 import {
+  createValueMatcher,
   holdsValueOfType,
   isWrappingType,
   matchValue,
+  SourceText,
   type MatchQuality,
+  type ValueMatcher,
 } from "./value-matching.js";
 
 const CONFIDENCE = {
@@ -40,7 +43,7 @@ const CONFIDENCE = {
 interface EvidenceCandidate {
   readonly confidence?: number;
   readonly regions: readonly DocumentLayoutRegion[];
-  readonly text: string;
+  readonly source: SourceText;
 }
 
 interface EvidenceRow {
@@ -79,46 +82,60 @@ const defaultLocation = (layout: DocumentLayoutResult): GenericEvidenceLocation 
   }
 };
 
-const toCandidate = (item: {
-  readonly confidence?: number;
-  readonly content: string;
-  readonly regions: readonly DocumentLayoutRegion[];
-}): EvidenceCandidate =>
-  item.confidence === undefined
-    ? { regions: item.regions, text: item.content }
-    : { confidence: item.confidence, regions: item.regions, text: item.content };
+const toCandidate = (
+  item: {
+    readonly confidence?: number;
+    readonly content: string;
+    readonly regions: readonly DocumentLayoutRegion[];
+  },
+  order: NumericDateOrder | undefined,
+): EvidenceCandidate => {
+  const source = new SourceText(item.content, order);
+  return item.confidence === undefined
+    ? { regions: item.regions, source }
+    : { confidence: item.confidence, regions: item.regions, source };
+};
 
 const buildEvidenceIndex = (layout: DocumentLayoutResult): EvidenceIndex => {
   const lines = layout.lines ?? [];
-  const paragraphs = layout.paragraphs.map(toCandidate);
+  const dateOrder = inferNumericDateOrder(layout.content);
+  const candidateOf = (item: Parameters<typeof toCandidate>[0]): EvidenceCandidate =>
+    toCandidate(item, dateOrder);
+  const paragraphs = layout.paragraphs.map(candidateOf);
   const rows: EvidenceRow[] = lines.map((line) => ({
-    cells: line.segments.map(toCandidate),
-    summary: toCandidate(line),
+    cells: line.segments.map(candidateOf),
+    summary: candidateOf(line),
   }));
 
   for (const table of layout.tables) {
     const byRow = new Map<number, EvidenceCandidate[]>();
     for (const cell of table.cells) {
-      byRow.set(cell.rowIndex, [...(byRow.get(cell.rowIndex) ?? []), toCandidate(cell)]);
+      const row = byRow.get(cell.rowIndex);
+      if (row === undefined) byRow.set(cell.rowIndex, [candidateOf(cell)]);
+      else row.push(candidateOf(cell));
     }
     for (const cells of byRow.values()) {
       const [first] = cells;
       if (first === undefined) continue;
-      rows.push({ cells, summary: { ...first, text: cells.map((cell) => cell.text).join(" ") } });
+      const text = cells.map((cell) => cell.source.text).join(" ");
+      rows.push({ cells, summary: { ...first, source: new SourceText(text, dateOrder) } });
     }
   }
 
   const cells = [
     ...(lines.length > 0 ? [] : paragraphs),
     ...rows.flatMap((row) => row.cells),
-  ].filter((candidate) => candidate.text.trim().length > 0);
+  ].filter((candidate) => candidate.source.text.trim().length > 0);
 
   return {
-    cells: cells.length > 0 ? cells : [{ regions: [], text: layout.content }],
-    dateOrder: inferNumericDateOrder(layout.content),
+    cells: cells.length > 0 ? cells : [candidateOf({ content: layout.content, regions: [] })],
+    dateOrder,
     layout,
     rows,
-    wrapped: lines.length > 0 ? [...lines.map(toCandidate), ...paragraphs] : [],
+    wrapped:
+      lines.length > 0
+        ? [...rows.slice(0, lines.length).map((row) => row.summary), ...paragraphs]
+        : [],
   };
 };
 
@@ -129,7 +146,7 @@ const anchorFromCandidate = (
   const region = candidate.regions[0];
   const base = {
     location: region?.location ?? defaultLocation(layout),
-    text: candidate.text.trim().slice(0, GENERIC_DOCUMENT_LIMITS.maxEvidenceTextLength),
+    text: candidate.source.text.trim().slice(0, GENERIC_DOCUMENT_LIMITS.maxEvidenceTextLength),
   };
   const withPolygon =
     region?.boundingPolygon === undefined
@@ -158,17 +175,15 @@ const isLowOcr = (candidate: EvidenceCandidate): boolean =>
   candidate.confidence !== undefined && candidate.confidence < 0.5;
 
 const matchCandidates = (
-  field: DiscoveredField,
-  value: GenericScalarValue,
+  matches: ValueMatcher,
   candidates: readonly EvidenceCandidate[],
   index: EvidenceIndex,
 ): MatchedEvidence => {
-  const matches = candidates.map((candidate) => ({
-    candidate,
-    quality: matchValue(field.valueType, value, candidate.text, index.dateOrder),
-  }));
-  const quality = bestQuality(matches.map((match) => match.quality));
-  const best = matches.filter((match) => match.quality === quality && quality !== "none");
+  const found = candidates
+    .map((candidate) => ({ candidate, quality: matches(candidate.source) }))
+    .filter((match) => match.quality !== "none");
+  const quality = bestQuality(found.map((match) => match.quality));
+  const best = found.filter((match) => match.quality === quality);
   return {
     anchors: deduplicateAnchors(
       best.map(({ candidate }) => anchorFromCandidate(candidate, index.layout)),
@@ -183,10 +198,11 @@ const matchScalar = (
   value: GenericScalarValue,
   index: EvidenceIndex,
 ): MatchedEvidence => {
-  const direct = matchCandidates(field, value, index.cells, index);
+  const matcher = createValueMatcher(field.valueType, value);
+  const direct = matchCandidates(matcher, index.cells, index);
   const canWrap = isWrappingType(field.valueType) || field.valueType === "date";
   if (direct.quality === "exact" || !canWrap) return direct;
-  const wrapped = matchCandidates(field, value, index.wrapped, index);
+  const wrapped = matchCandidates(matcher, index.wrapped, index);
   return bestQuality([direct.quality, wrapped.quality]) === direct.quality ? direct : wrapped;
 };
 
@@ -222,7 +238,9 @@ const reviewLabelledValue = (
   );
   const anchorsOf = (items: typeof judged): readonly GenericEvidenceAnchor[] =>
     deduplicateAnchors(
-      items.map(({ area }) => anchorFromCandidate(toCandidate(area.source), index.layout)),
+      items.map(({ area }) =>
+        anchorFromCandidate(toCandidate(area.source, index.dateOrder), index.layout),
+      ),
     );
 
   if (opposing.length > 0) {
@@ -313,24 +331,35 @@ const tableCellField = (valueType: DiscoveredField["valueType"]): DiscoveredFiel
 
 interface TableCell {
   readonly field: DiscoveredField;
+  readonly matches: ValueMatcher;
   readonly value: GenericScalarValue;
 }
 
-const holdsCells = (
+// The row's cells that hold these values, each used once, or undefined if one is not there.
+const cellsHolding = (
   row: EvidenceRow,
   cells: readonly TableCell[],
-  index: EvidenceIndex,
-): boolean => {
-  const unused = [...row.cells];
-  return cells.every(({ field, value }) => {
-    const position = unused.findIndex(
-      (candidate) =>
-        matchValue(field.valueType, value, candidate.text, index.dateOrder) === "exact",
+): readonly EvidenceCandidate[] | undefined => {
+  const used = new Set<EvidenceCandidate>();
+  for (const { matches } of cells) {
+    const holder = row.cells.find(
+      (candidate) => !used.has(candidate) && matches(candidate.source) === "exact",
     );
-    if (position < 0) return false;
-    unused.splice(position, 1);
-    return true;
-  });
+    if (holder === undefined) return undefined;
+    used.add(holder);
+  }
+  return [...used];
+};
+
+const findRow = (
+  rows: readonly EvidenceRow[],
+  cells: readonly TableCell[],
+): { readonly holders: readonly EvidenceCandidate[]; readonly row: EvidenceRow } | undefined => {
+  for (const row of rows) {
+    const holders = cellsHolding(row, cells);
+    if (holders !== undefined) return { holders, row };
+  }
+  return undefined;
 };
 
 const reviewTable = (
@@ -352,7 +381,6 @@ const reviewTable = (
   let populatedCells = 0;
   let supportedCells = 0;
   let lowOcr = false;
-
   let scatteredRows = 0;
 
   for (const row of rows) {
@@ -360,36 +388,40 @@ const reviewTable = (
       const value = row[column.id];
       return value === null || value === undefined
         ? []
-        : [{ field: tableCellField(column.valueType), value }];
+        : [
+            {
+              field: tableCellField(column.valueType),
+              matches: createValueMatcher(tableCellField(column.valueType).valueType, value),
+              value,
+            },
+          ];
     });
     if (cells.length === 0) continue;
     populatedCells += cells.length;
 
-    const matches = cells.map(({ field, value }) => ({
-      field,
-      match: matchScalar(field, value, index),
-    }));
-    supportedCells += matches.filter(({ match }) => match.quality === "exact").length;
-    lowOcr ||= matches.some(({ match }) => match.lowOcr);
+    const home = findRow(index.rows, cells);
+    if (home !== undefined) {
+      supportedCells += cells.length;
+      lowOcr ||= home.holders.some(isLowOcr);
+      evidence.push(anchorFromCandidate(home.row.summary, index.layout));
+      continue;
+    }
 
-    // Long text can wrap onto the next line, so only the other cells must share a row.
-    const anchored = cells.filter(({ field }) => !isWrappingType(field.valueType));
-    const mustShareRow = anchored.length > 0 ? anchored : cells;
-    const home = index.rows.find((candidate) => holdsCells(candidate, cells, index));
-    const partialHome =
-      home ??
-      index.rows.find((candidate) => {
-        const text = cells.filter(({ field }) => isWrappingType(field.valueType));
-        const textOnAnyRow = text.some(({ field, value }) =>
-          index.rows.some((other) => holdsCells(other, [{ field, value }], index)),
-        );
-        return !textOnAnyRow && holdsCells(candidate, mustShareRow, index);
-      });
-    if (partialHome !== undefined) {
-      evidence.push(anchorFromCandidate(partialHome.summary, index.layout));
+    const found = cells.map(({ field, value }) => matchScalar(field, value, index));
+    supportedCells += found.filter((match) => match.quality === "exact").length;
+    lowOcr ||= found.some((match) => match.lowOcr);
+
+    // Long text can wrap onto the next line. If none of it fits on one row, the other cells
+    // still have to share a row.
+    const texts = cells.filter(({ field }) => isWrappingType(field.valueType));
+    const others = cells.filter(({ field }) => !isWrappingType(field.valueType));
+    const textWraps = texts.every((cell) => findRow(index.rows, [cell]) === undefined);
+    const wrappedHome = textWraps && others.length > 0 ? findRow(index.rows, others) : undefined;
+    if (wrappedHome !== undefined) {
+      evidence.push(anchorFromCandidate(wrappedHome.row.summary, index.layout));
     } else {
       if (index.rows.length > 0) scatteredRows += 1;
-      evidence.push(...matches.flatMap(({ match }) => match.anchors));
+      evidence.push(...found.flatMap((match) => match.anchors));
     }
   }
 

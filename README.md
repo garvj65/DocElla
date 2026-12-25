@@ -14,6 +14,12 @@ npm run build
 DEMO_MODE=true NODE_ENV=production FRONTEND_ORIGIN=http://localhost:3001 npm start -w @docella/backend
 ```
 
+On Windows PowerShell, replace the last line with:
+
+```powershell
+$env:DEMO_MODE="true"; $env:NODE_ENV="production"; $env:FRONTEND_ORIGIN="http://localhost:3001"; npm start -w @docella/backend
+```
+
 Open `http://localhost:3001` and pick a sample. In demo mode the extracted answers are written in advance, and one is wrong on purpose. Reading the PDF, checking the answers and marking the page all run live. To use your own files, add a Groq key as described in [Local setup](#local-setup).
 
 ## How well the checking works

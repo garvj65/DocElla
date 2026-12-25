@@ -178,25 +178,51 @@ export const groupLinesIntoBlocks = (
   lines: readonly PdfTextLine[],
 ): readonly (readonly PdfBlockLine[])[] => {
   const blocks: PdfBlockLine[][] = [];
+  // Only blocks that end just above the current line can still grow. Looking through all of
+  // them made a page crammed with text take over a minute.
+  let open: { readonly block: PdfBlockLine[]; edges: Edges; lineIndex: number }[] = [];
+  let pageNumber = 0;
+  let tallest = 0;
 
   for (const [lineIndex, line] of lines.entries()) {
+    if (line.pageNumber !== pageNumber) {
+      pageNumber = line.pageNumber;
+      open = [];
+      tallest = 0;
+    }
+    const placed = line.segments.map((segment) => edgesOf(segment.boundingPolygon));
+    tallest = Math.max(
+      tallest,
+      ...placed.map((edges) => (edges === undefined ? 0 : edges.bottom - edges.top)),
+    );
+    const highest = Math.min(...placed.map((edges) => edges?.bottom ?? Number.POSITIVE_INFINITY));
+    open = open.filter((item) => highest - item.edges.bottom <= tallest * BLOCK_LINE_GAP);
+
     for (const [segmentIndex, segment] of line.segments.entries()) {
-      const entry = { ...segment, lineIndex, pageNumber: line.pageNumber, segmentIndex };
-      const edges = edgesOf(segment.boundingPolygon);
-      const owner = [...blocks].reverse().find((block) => {
-        const last = block.at(-1);
-        const lastEdges = edgesOf(last?.boundingPolygon);
-        if (edges === undefined || lastEdges === undefined || last === undefined) return false;
-        const height = edges.bottom - edges.top;
-        return (
-          last.pageNumber === line.pageNumber &&
-          last.lineIndex !== lineIndex &&
-          Math.abs(edges.left - lastEdges.left) <= height &&
-          edges.bottom - lastEdges.bottom <= height * BLOCK_LINE_GAP
+      const entry = { ...segment, lineIndex, pageNumber, segmentIndex };
+      const edges = placed[segmentIndex];
+      if (edges === undefined) {
+        blocks.push([entry]);
+        continue;
+      }
+      const height = edges.bottom - edges.top;
+      const owner = [...open]
+        .reverse()
+        .find(
+          (item) =>
+            item.lineIndex !== lineIndex &&
+            Math.abs(edges.left - item.edges.left) <= height &&
+            edges.bottom - item.edges.bottom <= height * BLOCK_LINE_GAP,
         );
-      });
-      if (owner === undefined) blocks.push([entry]);
-      else owner.push(entry);
+      if (owner === undefined) {
+        const block = [entry];
+        blocks.push(block);
+        open.push({ block, edges, lineIndex });
+      } else {
+        owner.block.push(entry);
+        owner.edges = edges;
+        owner.lineIndex = lineIndex;
+      }
     }
   }
   return blocks;
