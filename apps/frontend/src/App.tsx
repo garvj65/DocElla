@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { createExtractionApi } from "./api/extraction-api";
 import { createGenericDocumentApi } from "./api/generic-document-api";
+import { createSamplesApi } from "./api/samples-api";
 import { createSchemaApi } from "./api/schema-api";
 import { AppErrorBoundary } from "./app/app-error-boundary";
 import { AppFooter } from "./components/app-footer";
@@ -14,6 +15,7 @@ export function App({ environment }: { readonly environment: FrontendEnvironment
   const schemaApi = useMemo(() => createSchemaApi(environment), [environment]);
   const extractionApi = useMemo(() => createExtractionApi(environment), [environment]);
   const genericDocumentApi = useMemo(() => createGenericDocumentApi(environment), [environment]);
+  const samplesApi = useMemo(() => createSamplesApi(environment), [environment]);
 
   return (
     <div className="min-h-screen bg-[var(--color-app)] text-[var(--color-ink)]">
@@ -23,6 +25,7 @@ export function App({ environment }: { readonly environment: FrontendEnvironment
           <WorkflowTabs
             extractionApi={extractionApi}
             genericDocumentApi={genericDocumentApi}
+            samplesApi={samplesApi}
             schemaApi={schemaApi}
           />
         </AppErrorBoundary>

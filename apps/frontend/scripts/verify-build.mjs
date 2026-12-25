@@ -23,12 +23,17 @@ if (!hasJavaScript || !hasCss) {
 }
 
 const indexHtml = readFileSync(indexPath, "utf8");
+const entryScripts = assets.filter(
+  (asset) => asset.endsWith(".js") && indexHtml.includes(`/assets/${asset}`),
+);
+const entryText = entryScripts
+  .map((asset) => readFileSync(join(assetsPath, asset), "utf8"))
+  .join("\n");
 for (const asset of assets) {
-  if (
-    (asset.endsWith(".js") || asset.endsWith(".css")) &&
-    !indexHtml.includes(`/assets/${asset}`)
-  ) {
-    throw new Error(`dist/index.html does not reference ${asset}.`);
+  const isLoadable = /\.(?:css|js|mjs)$/u.test(asset);
+  // The PDF renderer loads on demand, so its files are named in the entry script, not the page.
+  if (isLoadable && !indexHtml.includes(`/assets/${asset}`) && !entryText.includes(asset)) {
+    throw new Error(`Neither dist/index.html nor its entry script references ${asset}.`);
   }
 }
 

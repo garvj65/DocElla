@@ -17,6 +17,11 @@ import { createGroundingService } from "./grounding/grounding-service.js";
 import { createPdfGenerationService } from "./pdf-generation/pdf-generation-service.js";
 import { createFilePdfTemplateRepository } from "./pdf-generation/pdf-template-repository.js";
 import { startServer } from "./runtime/start-server.js";
+import {
+  createDemoExtractionService,
+  createDemoFixedExtractionService,
+} from "./samples/demo-extraction-service.js";
+import { createSampleLibrary } from "./samples/sample-library.js";
 
 loadEnvironmentFile({
   path: fileURLToPath(new URL("../../../.env", import.meta.url)),
@@ -53,16 +58,25 @@ const start = (): void => {
     schemaDiscoverer,
     valueExtractor,
   });
+  const sampleLibrary = createSampleLibrary(new URL("../assets/samples/", import.meta.url));
+  const demoMode = environment.demoMode === true;
   const templateRepository = createFilePdfTemplateRepository(
     new URL("../assets/", import.meta.url),
   );
   const pdfGenerationService = createPdfGenerationService(templateRepository);
   const app = createApp({
     environment,
-    extractionService,
-    genericExtractionService,
+    extractionService: demoMode ? createDemoFixedExtractionService() : extractionService,
+    genericExtractionService: demoMode
+      ? createDemoExtractionService({
+          groundingService: createGenericGroundingService(),
+          layoutService: documentLayoutService,
+          library: sampleLibrary,
+        })
+      : genericExtractionService,
     logger,
     pdfGenerationService,
+    sampleLibrary,
   });
 
   startServer({ app, environment, logger });

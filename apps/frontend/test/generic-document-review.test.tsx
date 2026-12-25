@@ -80,12 +80,49 @@ describe("generic document review", () => {
       />,
     );
 
-    expect(screen.getByText(/1 rows/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 row\b/i)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Add row" }));
     expect(screen.getByText(/2 rows/i)).toBeInTheDocument();
     expect(screen.getAllByText("Edited").length).toBeGreaterThan(0);
 
     await userEvent.click(screen.getByRole("button", { name: "Remove row 2" }));
-    expect(screen.getByText(/1 rows/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 row\b/i)).toBeInTheDocument();
+  });
+
+  it("explains a flagged value and shows every place the document mentions it", async () => {
+    const conflicted = {
+      ...genericDocumentResult,
+      review: {
+        ...genericDocumentResult.review,
+        fields: {
+          ...genericDocumentResult.review.fields,
+          invoice_number: {
+            confidence: 0.3,
+            evidence: [
+              { location: { kind: "page" as const, pageNumber: 1 }, text: "No. INV-1001" },
+              { location: { kind: "page" as const, pageNumber: 2 }, text: "No. INV-1002" },
+            ],
+            message: 'The document shows more than one value for "Invoice number".',
+            status: "conflicting" as const,
+          },
+        },
+      },
+      reviewRequired: true,
+    };
+    render(
+      <GenericDocumentReview
+        file={new File(["PK"], "invoice.docx")}
+        onStartOver={vi.fn()}
+        result={conflicted}
+      />,
+    );
+
+    expect(screen.getByText(/more than one value for "Invoice number"/u)).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Inspect evidence for Invoice number" }),
+    );
+    expect(screen.getByText("No. INV-1001")).toBeInTheDocument();
+    expect(screen.getByText("No. INV-1002")).toBeInTheDocument();
+    expect(screen.getByText("Page 2")).toBeInTheDocument();
   });
 });

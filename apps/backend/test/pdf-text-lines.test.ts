@@ -38,6 +38,17 @@ describe("PDF text lines", () => {
     ).toEqual([["गुप्ता जी"]]);
   });
 
+  it("keeps a word whole when the PDF gives a joined letter no width", () => {
+    expect(
+      texts([
+        item("गु", 76.2, 100, 5.9, 10.5),
+        item("प्", 82.1, 100, 0, 10.5),
+        item("ता", 85.3, 100, 8.7, 10.5),
+        item("जी", 96.9, 100, 8, 10.5),
+      ]),
+    ).toEqual([["गुप्ता जी"]]);
+  });
+
   it("orders lines from top to bottom even when the file stores them out of order", () => {
     expect(texts([item("second", 50, 200, 30), item("first", 50, 100, 25)])).toEqual([
       ["first"],

@@ -46,6 +46,7 @@ export default tseslint.config(
     files: [
       "**/*.test.{ts,tsx}",
       "**/scripts/**/*.mjs",
+      "evals/**/*.mjs",
       "**/test/support/**/*.ts",
       "**/vitest.config.ts",
       "scripts/**/*.mjs",

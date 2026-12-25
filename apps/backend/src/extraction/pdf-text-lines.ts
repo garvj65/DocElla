@@ -32,6 +32,8 @@ const WORD_GAP = 0.12;
 const CELL_GAP = 0.9;
 const BLOCK_LINE_GAP = 1.9;
 const DESCENDER = 0.25;
+// Half letters in Indic scripts can be reported with no width at all.
+const UNKNOWN_WIDTH = 0.65;
 
 const unnamedGlyphs = new RegExp(String.fromCharCode(0), "g");
 const controlCharacters = new RegExp(
@@ -60,11 +62,12 @@ const placeItem = (item: unknown, viewport: PdfViewportLike): PlacedItem | undef
   const baseline = b * x + d * y + f;
   if (!Number.isFinite(left) || !Number.isFinite(baseline)) return undefined;
 
+  const textHeight = height > 0 ? height : 10;
   return {
     baseline,
-    height: height > 0 ? height : 10,
+    height: textHeight,
     left,
-    right: left + width,
+    right: left + (width > 0 ? width : textHeight * UNKNOWN_WIDTH),
     text: cleanText(str),
   };
 };

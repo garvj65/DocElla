@@ -50,9 +50,7 @@
   },
   "file": "documents/dev-10-conflicting-total.pdf",
   "id": "dev-10-conflicting-total",
-  "conflict": [
-    "total"
-  ],
+  "conflict": ["total"],
   "note": "The document contradicts itself: page 2 repeats the total with another amount.",
   "split": "dev"
 }

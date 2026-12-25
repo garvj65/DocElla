@@ -1,5 +1,6 @@
 import type { ExtractionApi } from "../../api/extraction-api";
 import type { GenericDocumentApi } from "../../api/generic-document-api";
+import type { SamplesApi } from "../../api/samples-api";
 import type { SchemaApi } from "../../api/schema-api";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import { DocumentConfigPanel } from "../document-config/document-config-panel";
@@ -10,10 +11,12 @@ import { GenericExtractionWorkspace } from "../generic-extraction/generic-extrac
 export function WorkflowTabs({
   extractionApi,
   genericDocumentApi,
+  samplesApi,
   schemaApi,
 }: {
   readonly extractionApi: ExtractionApi;
   readonly genericDocumentApi: GenericDocumentApi;
+  readonly samplesApi: SamplesApi;
   readonly schemaApi: SchemaApi;
 }) {
   return (
@@ -42,7 +45,7 @@ export function WorkflowTabs({
       </nav>
 
       <TabsContent value="extract">
-        <GenericExtractionWorkspace api={genericDocumentApi} />
+        <GenericExtractionWorkspace api={genericDocumentApi} samplesApi={samplesApi} />
       </TabsContent>
       <TabsContent value="template-review">
         <ExtractionWorkspace extractionApi={extractionApi} schemaApi={schemaApi} />

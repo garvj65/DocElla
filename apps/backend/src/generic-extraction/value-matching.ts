@@ -26,17 +26,49 @@ const padded = (value: string): string => ` ${value} `;
 const skeleton = (value: string): string =>
   normalizeSearch(value.replaceAll(UNREADABLE_GLYPH, "")).replace(/\p{Mark}/gu, "");
 
+const isSubsequence = (part: string, whole: string): boolean => {
+  let position = 0;
+  for (const character of part) {
+    position = whole.indexOf(character, position) + 1;
+    if (position === 0) return false;
+  }
+  return true;
+};
+
+const LETTERS_PER_GLYPH = 2;
+
+// One missing glyph can stand for a vowel sign or a joined pair of letters. The characters
+// that did survive must all be in the expected word, in order.
+const fitsDamagedWord = (expected: string, damaged: string): boolean => {
+  const survived = skeleton(damaged);
+  const missing = expected.length - survived.length;
+  const allowance = (damaged.split(UNREADABLE_GLYPH).length - 1) * LETTERS_PER_GLYPH;
+  return (
+    survived.length > 0 && missing >= 0 && missing <= allowance && isSubsequence(survived, expected)
+  );
+};
+
+const fitsDamagedText = (value: string, source: string): boolean => {
+  const expected = skeleton(value).split(" ").filter(Boolean);
+  const words = source
+    .split(/[^\p{L}\p{M}\p{N}\uFFFD]+/u)
+    .filter((word) => word.replaceAll(UNREADABLE_GLYPH, "").length > 0);
+  return (
+    expected.length > 0 &&
+    words.some((_word, start) =>
+      expected.every((token, offset) => {
+        const word = words[start + offset];
+        return word !== undefined && (skeleton(word) === token || fitsDamagedWord(token, word));
+      }),
+    )
+  );
+};
+
 export const matchText = (value: string, source: string): MatchQuality => {
   const expected = normalizeSearch(value);
   if (expected.length === 0) return "none";
   if (padded(normalizeSearch(source)).includes(padded(expected))) return "exact";
-  if (
-    source.includes(UNREADABLE_GLYPH) &&
-    padded(skeleton(source)).includes(padded(skeleton(value)))
-  ) {
-    return "partial";
-  }
-  return "none";
+  return source.includes(UNREADABLE_GLYPH) && fitsDamagedText(value, source) ? "partial" : "none";
 };
 
 const matchBoolean = (value: boolean, source: string): boolean => {
@@ -52,7 +84,15 @@ const matchDate = (
   order: NumericDateOrder | undefined,
 ): MatchQuality => {
   const mention = parseDateMentions(source, order).find(({ iso }) => iso.includes(value));
-  if (mention === undefined) return "none";
+  if (mention === undefined) {
+    const [year = "", , day = ""] = value.split("-");
+    const numbers: readonly string[] = toAsciiDigits(source).match(/\d+/gu) ?? [];
+    return source.includes(UNREADABLE_GLYPH) &&
+      numbers.includes(year) &&
+      numbers.some((number) => Number(number) === Number(day))
+      ? "partial"
+      : "none";
+  }
   return mention.iso.length === 1 ? "exact" : "ambiguous";
 };
 
