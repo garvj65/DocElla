@@ -206,6 +206,38 @@ describe("label-aware grounding", () => {
     expect(review.evidence).toHaveLength(1);
   });
 
+  it("reads across a two-column table, not down into the next label", () => {
+    const layout = layoutOf([
+      [
+        ["Policy Holder", 0.1],
+        ["Suresh Pillai", 0.5],
+      ],
+      [
+        ["Renewal Date", 0.1],
+        ["1 February 2027", 0.5],
+      ],
+    ]);
+    const tight = {
+      ...layout,
+      paragraphs: [
+        { content: "Policy Holder\nRenewal Date", regions: [], spans: [] },
+        { content: "Suresh Pillai\n1 February 2027", regions: [], spans: [] },
+      ],
+    };
+
+    expect(groundField(tight, ["Policy Holder", "text"], "Suresh Pillai").status).toBe("verified");
+  });
+
+  it("finds a date that wraps onto the next line", () => {
+    const layout = layoutOf([[["Your first day will be 18 January", 0.1]], [["2027.", 0.1]]]);
+    const wrapped = {
+      ...layout,
+      paragraphs: [{ content: "Your first day will be 18 January\n2027.", regions: [], spans: [] }],
+    };
+
+    expect(groundField(wrapped, ["Joining Date", "date"], "2027-01-18").status).toBe("verified");
+  });
+
   it("still flags values that appear nowhere", () => {
     const review = groundField(totals, ["Total", "currency"], 99999);
 

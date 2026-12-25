@@ -184,7 +184,8 @@ const matchScalar = (
   index: EvidenceIndex,
 ): MatchedEvidence => {
   const direct = matchCandidates(field, value, index.cells, index);
-  if (direct.quality === "exact" || !isWrappingType(field.valueType)) return direct;
+  const canWrap = isWrappingType(field.valueType) || field.valueType === "date";
+  if (direct.quality === "exact" || !canWrap) return direct;
   const wrapped = matchCandidates(field, value, index.wrapped, index);
   return bestQuality([direct.quality, wrapped.quality]) === direct.quality ? direct : wrapped;
 };

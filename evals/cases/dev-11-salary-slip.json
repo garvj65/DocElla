@@ -93,8 +93,8 @@
     },
     "tables": {}
   },
-  "file": "documents/holdout-04-salary-slip.pdf",
-  "id": "holdout-04-salary-slip",
+  "file": "documents/dev-11-salary-slip.pdf",
+  "id": "dev-11-salary-slip",
   "note": "Earnings and deductions run side by side on the same rows.",
-  "split": "holdout"
+  "split": "dev"
 }

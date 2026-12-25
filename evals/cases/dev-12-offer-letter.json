@@ -75,8 +75,8 @@
     },
     "tables": {}
   },
-  "file": "documents/holdout-09-offer-letter.pdf",
-  "id": "holdout-09-offer-letter",
+  "file": "documents/dev-12-offer-letter.pdf",
+  "id": "dev-12-offer-letter",
   "note": "Prose with two dates and two amounts.",
-  "split": "holdout"
+  "split": "dev"
 }

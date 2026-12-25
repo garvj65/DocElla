@@ -1,5 +1,8 @@
 import { inr, itemsTable, sum } from "./html.mjs";
 
+// dev-11, dev-12 and dev-13 began as held-out documents. Their first score exposed three bugs, so they
+// moved here when the bugs were fixed, and holdout-11 and holdout-13 took their place.
+
 const lineColumns = [
   ["description", "Description", "text"],
   ["quantity", "Qty", "number"],
@@ -229,4 +232,54 @@ export const devCases = [
     ],
     html: `<h1>Harbour Repairs</h1><p>Invoice No: HR-118</p><p>Invoice Date: 22 July 2026</p><p>Hull inspection and repainting, two days on site.</p><p>Invoice Total: 11,800.00</p><div class="break"><p>Remittance slip</p><p>Invoice No: HR-118</p><p>Invoice Total: 12,800.00</p></div>`,
   }),
+  {
+    id: "dev-11-salary-slip",
+    language: "en",
+    type: "payslip",
+    typeLabel: "Salary Slip",
+    note: "Earnings and deductions run side by side on the same rows.",
+    fields: [
+      ["employee", "Employee Name", "text", "Farhan Qureshi"],
+      ["employee_id", "Employee ID", "identifier", "E-2207"],
+      ["basic", "Basic", "currency", 30000],
+      ["hra", "HRA", "currency", 12000],
+      ["pf", "Provident Fund", "currency", 3600],
+      ["professional_tax", "Professional Tax", "currency", 200],
+      ["net_pay", "Net Pay", "currency", 38200],
+      ["bonus", "Bonus", "currency", null],
+    ],
+    html: `<h1>Salary Slip, November 2026</h1><p>Employee Name: Farhan Qureshi<br>Employee ID: E-2207</p><table><tr><th>Earnings</th><th class="n">Amount</th><th>Deductions</th><th class="n">Amount</th></tr><tr><td>Basic</td><td class="n">30,000.00</td><td>Provident Fund</td><td class="n">3,600.00</td></tr><tr><td>HRA</td><td class="n">12,000.00</td><td>Professional Tax</td><td class="n">200.00</td></tr></table>${sum([["Net Pay", inr(38200)]])}`,
+  },
+  {
+    id: "dev-12-offer-letter",
+    language: "en",
+    type: "letter",
+    typeLabel: "Offer Letter",
+    note: "Prose with two dates and two amounts.",
+    fields: [
+      ["candidate", "Candidate", "text", "Ishita Kulkarni"],
+      ["role", "Role", "text", "Quality Analyst"],
+      ["joining_date", "Joining Date", "date", "2027-01-18"],
+      ["reply_by", "Reply By", "date", "2026-12-28"],
+      ["annual_salary", "Annual Salary", "currency", 720000],
+      ["joining_bonus", "Joining Bonus", "currency", 50000],
+    ],
+    html: `<h1>Offer of Employment</h1><p>Dear Ishita Kulkarni,</p><p>We are pleased to offer you the role of Quality Analyst at Fernhill Foods. Your first day will be 18 January 2027.</p><p>Your salary will be INR 7,20,000 a year, and you will receive a one-time joining bonus of INR 50,000 with your first pay.</p><p>Please reply by 28 December 2026.</p>`,
+  },
+  {
+    id: "dev-13-insurance-letter",
+    language: "en",
+    type: "letter",
+    typeLabel: "Insurance Letter",
+    note: "A short table of labelled facts under a page of prose.",
+    fields: [
+      ["policy_number", "Policy Number", "identifier", "HLT-884-2093"],
+      ["holder", "Policy Holder", "text", "Suresh Pillai"],
+      ["renewal_date", "Renewal Date", "date", "2027-02-01"],
+      ["sum_insured", "Sum Insured", "currency", 1000000],
+      ["premium", "Annual Premium", "currency", 18750],
+      ["claim_limit", "Claim Limit", "currency", null],
+    ],
+    html: `<h1>Your policy is due for renewal</h1><p>Dear Suresh Pillai,</p><p>Thank you for staying with Banyan Health Cover. Your cover continues without a break if we receive the premium before the renewal date below. Nothing else about the policy changes this year.</p><table><tr><td>Policy Number</td><td>HLT-884-2093</td></tr><tr><td>Policy Holder</td><td>Suresh Pillai</td></tr><tr><td>Renewal Date</td><td>1 February 2027</td></tr><tr><td>Sum Insured</td><td>₹10,00,000</td></tr><tr><td>Annual Premium</td><td>₹18,750</td></tr></table>`,
+  },
 ];

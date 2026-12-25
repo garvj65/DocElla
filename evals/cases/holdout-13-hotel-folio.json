@@ -1,0 +1,109 @@
+{
+  "documentSchema": {
+    "documentType": "hotel_bill",
+    "documentTypeLabel": "Hotel Bill",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "guest",
+            "label": "Guest Name",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "company",
+            "label": "Company",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "room",
+            "label": "Room No",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "check_in",
+            "label": "Check-in",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "check_out",
+            "label": "Check-out",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "room_charges",
+            "label": "Room Charges",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "food",
+            "label": "Food and Beverages",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "total",
+            "label": "Total Payable",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "laundry",
+            "label": "Laundry",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "guest": "Meera Nambiar",
+      "company": "Coastal Survey Partners",
+      "room": "312",
+      "check_in": "2026-11-09",
+      "check_out": "2026-11-12",
+      "room_charges": 13500,
+      "food": 2860,
+      "total": 16360,
+      "laundry": null
+    },
+    "tables": {}
+  },
+  "file": "documents/holdout-13-hotel-folio.pdf",
+  "id": "holdout-13-hotel-folio",
+  "note": "Guest details in a tight two-column table, then charges.",
+  "split": "holdout"
+}

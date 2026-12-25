@@ -68,7 +68,9 @@
   },
   "file": "documents/holdout-10-rent-receipt.pdf",
   "id": "holdout-10-rent-receipt",
-  "conflict": ["rent"],
+  "conflict": [
+    "rent"
+  ],
   "note": "The document contradicts itself: the summary and the stub disagree on the rent.",
   "split": "holdout"
 }

@@ -162,14 +162,18 @@ export const findLabelledAreas = (
       if (isWrappingType(field.valueType)) {
         const inline = startsWithValue(field, rest);
         if (!inline && tokensOf(rest).length > 0) continue;
-        const right = line.segments[index + 1];
-        if (!inline && right !== undefined && lines.length > 0) {
-          const block = blockAfterLabel(field, cell, paragraphs);
-          areas.push(block ?? { canContradict: false, source: right, text: right.content });
-          continue;
-        }
         const block = blockAfterLabel(field, cell, paragraphs);
-        if (block !== undefined) areas.push(block);
+        const neighbour = inline ? undefined : line.segments[index + 1];
+        const neighbourIsLabel =
+          neighbour !== undefined &&
+          otherLabels.some((label) => textAfterLabel(label, neighbour.content) !== undefined);
+        const right = neighbourIsLabel ? undefined : neighbour;
+        // The value can sit beside the label or under it. When both places hold text the page
+        // does not say which one counts, so neither may contradict the extracted value.
+        if (right !== undefined) {
+          areas.push({ canContradict: block === undefined, source: right, text: right.content });
+        }
+        if (block !== undefined) areas.push({ ...block, canContradict: right === undefined });
         continue;
       }
 

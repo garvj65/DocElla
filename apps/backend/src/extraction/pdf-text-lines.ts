@@ -29,7 +29,7 @@ export const UNREADABLE_GLYPH = "\uFFFD";
 // All sizes are multiples of the text height.
 const SAME_LINE = 0.4;
 const WORD_GAP = 0.12;
-const CELL_GAP = 1.2;
+const CELL_GAP = 0.9;
 const BLOCK_LINE_GAP = 1.9;
 const DESCENDER = 0.25;
 

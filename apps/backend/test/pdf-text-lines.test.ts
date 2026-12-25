@@ -26,6 +26,12 @@ describe("PDF text lines", () => {
     ).toEqual([["Consulting", "2", "5,000.00"], ["Next row"]]);
   });
 
+  it("splits cells that sit about one letter apart", () => {
+    expect(texts([item("30,000.00", 50, 100, 45), item("Provident Fund", 105, 100, 60)])).toEqual([
+      ["30,000.00", "Provident Fund"],
+    ]);
+  });
+
   it("joins touching glyph runs without inventing spaces", () => {
     expect(
       texts([item("गु", 50, 100, 6), item("प्ता", 56, 100, 12), item("जी", 72, 100, 8)]),
