@@ -349,3 +349,7 @@ packages/schemas Shared definitions, generic contracts, and runtime Zod builders
 ## Project status
 
 Version 1.1.0. It runs locally or in Docker as one process. Accounts, storage, a job queue and rate limits shared between servers are outside its scope.
+
+## Licence
+
+[MIT](LICENSE)
