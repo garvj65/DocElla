@@ -1,0 +1,91 @@
+{
+  "documentSchema": {
+    "documentType": "quotation",
+    "documentTypeLabel": "Quotation",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "quote_number",
+            "label": "Quotation Ref",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "quote_date",
+            "label": "Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "valid_until",
+            "label": "Valid Until",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "basic_price",
+            "label": "Basic Plan",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "standard_price",
+            "label": "Standard Plan",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "premium_price",
+            "label": "Premium Plan",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "email",
+            "label": "Email",
+            "repeatable": false,
+            "required": false,
+            "valueType": "email"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "quote_number": "QTN-0932-B",
+      "quote_date": "2026-10-31",
+      "valid_until": "2026-11-15",
+      "basic_price": 145000,
+      "standard_price": 154000,
+      "premium_price": 245000,
+      "email": "sales@rooftopsolar.example"
+    },
+    "tables": {}
+  },
+  "file": "documents/holdout-06-quotation.pdf",
+  "id": "holdout-06-quotation",
+  "note": "Three option prices that look alike.",
+  "split": "holdout"
+}

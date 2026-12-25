@@ -1,0 +1,56 @@
+{
+  "documentSchema": {
+    "documentType": "invoice",
+    "documentTypeLabel": "Invoice",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "invoice_number",
+            "label": "Invoice No",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "invoice_date",
+            "label": "Invoice Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "total",
+            "label": "Invoice Total",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "invoice_number": "HR-118",
+      "invoice_date": "2026-07-22",
+      "total": 11800
+    },
+    "tables": {}
+  },
+  "file": "documents/dev-10-conflicting-total.pdf",
+  "id": "dev-10-conflicting-total",
+  "conflict": ["total"],
+  "note": "The document contradicts itself: page 2 repeats the total with another amount.",
+  "split": "dev"
+}

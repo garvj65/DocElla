@@ -1,0 +1,166 @@
+{
+  "documentSchema": {
+    "documentType": "invoice",
+    "documentTypeLabel": "Invoice",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "invoice_number",
+            "label": "Invoice No",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "invoice_date",
+            "label": "Invoice Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "seller_gstin",
+            "label": "GSTIN",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "buyer",
+            "label": "Bill To",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "taxable",
+            "label": "Taxable Value",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "cgst",
+            "label": "CGST",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "sgst",
+            "label": "SGST",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "total",
+            "label": "Grand Total",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "purchase_order",
+            "label": "PO Number",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "description": "",
+            "id": "description",
+            "label": "Description",
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "quantity",
+            "label": "Qty",
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "rate",
+            "label": "Rate",
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "amount",
+            "label": "Amount",
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "description": "",
+        "id": "items",
+        "label": "Items"
+      }
+    ],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "invoice_number": "MT/26-27/0418",
+      "invoice_date": "2026-11-18",
+      "seller_gstin": "29AAKCM4821P1Z6",
+      "buyer": "Lakeview Guest House",
+      "taxable": 17000,
+      "cgst": 425,
+      "sgst": 425,
+      "total": 17850,
+      "purchase_order": null
+    },
+    "tables": {
+      "items": [
+        {
+          "description": "Cotton bedsheet, double",
+          "quantity": 12,
+          "rate": 850,
+          "amount": 10200
+        },
+        {
+          "description": "Pillow cover, pair",
+          "quantity": 30,
+          "rate": 140,
+          "amount": 4200
+        },
+        {
+          "description": "Table runner",
+          "quantity": 8,
+          "rate": 325,
+          "amount": 2600
+        }
+      ]
+    }
+  },
+  "file": "documents/dev-01-gst-invoice.pdf",
+  "id": "dev-01-gst-invoice",
+  "note": "Plain GST invoice with split CGST and SGST.",
+  "split": "dev"
+}

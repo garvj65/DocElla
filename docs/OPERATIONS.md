@@ -1,6 +1,6 @@
 # Operations
 
-This runbook covers the DocElla 1.0.0 single-service production architecture.
+This runbook covers the DocElla 1.1.0 single-service production architecture.
 
 ## Health
 
@@ -8,7 +8,7 @@ Use `GET /api/health` for readiness and liveness checks. A successful response i
 
 - `service`: `DocElla API`
 - `status`: `ok`
-- `version`: `1.0.0`
+- `version`: `1.1.0`
 
 The response is non-cacheable and contains no process, host, provider, secret, or filesystem data.
 

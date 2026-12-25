@@ -1,0 +1,100 @@
+{
+  "documentSchema": {
+    "documentType": "timesheet",
+    "documentTypeLabel": "Timesheet",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "worker",
+            "label": "Worker",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "week_ending",
+            "label": "Week Ending",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "regular_hours",
+            "label": "Regular Hours",
+            "repeatable": false,
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "overtime_hours",
+            "label": "Overtime Hours",
+            "repeatable": false,
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "regular_pay",
+            "label": "Regular Pay",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "overtime_pay",
+            "label": "Overtime Pay",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "gross_pay",
+            "label": "Gross Pay",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "allowance",
+            "label": "Allowance",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "worker": "Lalita Fernandes",
+      "week_ending": "2026-12-19",
+      "regular_hours": 40,
+      "overtime_hours": 6.5,
+      "regular_pay": 14000,
+      "overtime_pay": 3412.5,
+      "gross_pay": 17412.5,
+      "allowance": null
+    },
+    "tables": {}
+  },
+  "file": "documents/holdout-11-timesheet.pdf",
+  "id": "holdout-11-timesheet",
+  "note": "Two label and value pairs on every row.",
+  "split": "holdout"
+}

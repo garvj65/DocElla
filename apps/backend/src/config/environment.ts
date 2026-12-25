@@ -13,6 +13,7 @@ export interface Environment {
   readonly azureDocumentIntelligenceKey?: string;
   readonly azureDocumentIntelligencePollIntervalMs?: number;
   readonly azureDocumentIntelligenceTimeoutMs?: number;
+  readonly demoMode?: boolean;
   readonly nodeEnv: NodeEnvironment;
   readonly port: number;
   readonly frontendOrigin: string;
@@ -172,15 +173,19 @@ const environmentSchema = z
     AZURE_DOCUMENT_INTELLIGENCE_KEY: optionalSecretSchema,
     AZURE_DOCUMENT_INTELLIGENCE_POLL_INTERVAL_MS: integerFromString(100, 5_000, 500),
     AZURE_DOCUMENT_INTELLIGENCE_TIMEOUT_MS: integerFromString(5_000, 180_000, 90_000),
+    DEMO_MODE: z.preprocess(
+      (value) => (value === undefined || value === "" ? "false" : value),
+      z.enum(["true", "false"]).transform((value) => value === "true"),
+    ),
     EXTRACT_RATE_LIMIT_MAX: integerFromString(1, 100, 10),
     EXTRACT_RATE_LIMIT_WINDOW_MS: integerFromString(1_000, 3_600_000, 60_000),
     FRONTEND_ORIGIN: frontendOriginSchema,
     GENERATE_RATE_LIMIT_MAX: integerFromString(1, 200, 20),
     GENERATE_RATE_LIMIT_WINDOW_MS: integerFromString(1_000, 3_600_000, 60_000),
     GROQ_API_KEY: z
-      .string({ error: "is required" })
-      .transform((value) => value.trim())
-      .refine((value) => value.length > 0, "is required"),
+      .string()
+      .default("")
+      .transform((value) => value.trim()),
     GROQ_MAX_INPUT_CHARACTERS: integerFromString(1_000, 100_000, 30_000),
     GROQ_MAX_RETRIES: integerFromString(0, 2, 1),
     GROQ_MODEL: z.enum(groqStrictModels).default("openai/gpt-oss-20b"),
@@ -192,6 +197,9 @@ const environmentSchema = z
     TRUST_PROXY_HOPS: integerFromString(0, 10, 0),
   })
   .superRefine((value, context) => {
+    if (!value.DEMO_MODE && value.GROQ_API_KEY.length === 0) {
+      context.addIssue({ code: "custom", message: "is required", path: ["GROQ_API_KEY"] });
+    }
     const hasEndpoint = value.AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT !== undefined;
     const hasKey = value.AZURE_DOCUMENT_INTELLIGENCE_KEY !== undefined;
     if (hasEndpoint !== hasKey) {
@@ -234,6 +242,7 @@ export const parseEnvironment = (source: NodeJS.ProcessEnv): Environment => {
 
   return {
     ...azureConfiguration,
+    ...(result.data.DEMO_MODE ? { demoMode: true } : {}),
     extractRateLimitMax: result.data.EXTRACT_RATE_LIMIT_MAX,
     extractRateLimitWindowMs: result.data.EXTRACT_RATE_LIMIT_WINDOW_MS,
     frontendOrigin: result.data.FRONTEND_ORIGIN,

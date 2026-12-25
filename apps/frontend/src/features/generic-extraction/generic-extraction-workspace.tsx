@@ -3,12 +3,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FrontendApiError } from "../../api/api-error";
 import type { GenericDocumentApi } from "../../api/generic-document-api";
+import type { SamplesApi, SampleSummary } from "../../api/samples-api";
 import { Button } from "../../components/ui/button";
 import { GenericDocumentReview } from "./generic-document-review";
 import { GENERIC_DOCUMENT_ACCEPT, validateGenericDocumentFile } from "./generic-document-file";
+import { SamplePicker } from "./sample-picker";
 
 const extractionMessage = (error: FrontendApiError): string => {
   switch (error.code) {
+    case "DEMO_MODE_SAMPLES_ONLY":
+      return "Demo mode reads only the samples below. Add a provider key on the server to use your own files.";
     case "DOCUMENT_FORMAT_UNSUPPORTED":
       return "This document format is not supported.";
     case "DOCUMENT_SIGNATURE_INVALID":
@@ -36,7 +40,13 @@ const extractionMessage = (error: FrontendApiError): string => {
   }
 };
 
-export function GenericExtractionWorkspace({ api }: { readonly api: GenericDocumentApi }) {
+export function GenericExtractionWorkspace({
+  api,
+  samplesApi,
+}: {
+  readonly api: GenericDocumentApi;
+  readonly samplesApi?: SamplesApi;
+}) {
   const [file, setFile] = useState<File | undefined>();
   const [fileError, setFileError] = useState("");
   const [isValidating, setIsValidating] = useState(false);
@@ -113,8 +123,8 @@ export function GenericExtractionWorkspace({ api }: { readonly api: GenericDocum
     setFile(candidate);
   };
 
-  const analyze = async (): Promise<void> => {
-    if (file === undefined || isValidating) return;
+  const analyze = async (candidate = file): Promise<void> => {
+    if (candidate === undefined || isValidating) return;
     cancelExtraction();
     const extractionId = extractionIdRef.current + 1;
     extractionIdRef.current = extractionId;
@@ -125,7 +135,7 @@ export function GenericExtractionWorkspace({ api }: { readonly api: GenericDocum
     setRequestId(undefined);
 
     try {
-      const extracted = await api.extract({ file, signal: controller.signal });
+      const extracted = await api.extract({ file: candidate, signal: controller.signal });
       if (extractionIdRef.current !== extractionId || controller.signal.aborted) return;
       setResult(extracted);
       setState("complete");
@@ -140,6 +150,22 @@ export function GenericExtractionWorkspace({ api }: { readonly api: GenericDocum
       setState("error");
     } finally {
       if (extractionIdRef.current === extractionId) controllerRef.current = undefined;
+    }
+  };
+
+  const analyzeSample = async (sample: SampleSummary): Promise<void> => {
+    if (samplesApi === undefined) return;
+    reset();
+    const selectionId = validationIdRef.current;
+    try {
+      const document = await samplesApi.load(sample);
+      if (validationIdRef.current !== selectionId) return;
+      setFile(document);
+      await analyze(document);
+    } catch {
+      if (validationIdRef.current === selectionId) {
+        setFileError("The sample could not be loaded. Try again in a moment.");
+      }
     }
   };
 
@@ -296,6 +322,14 @@ export function GenericExtractionWorkspace({ api }: { readonly api: GenericDocum
           </div>
         ) : null}
       </section>
+
+      {samplesApi === undefined ? null : (
+        <SamplePicker
+          disabled={state === "analyzing"}
+          samplesApi={samplesApi}
+          onPick={(sample) => void analyzeSample(sample)}
+        />
+      )}
     </div>
   );
 }

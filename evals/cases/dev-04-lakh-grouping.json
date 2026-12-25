@@ -1,0 +1,91 @@
+{
+  "documentSchema": {
+    "documentType": "invoice",
+    "documentTypeLabel": "Invoice",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "invoice_number",
+            "label": "Invoice Number",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "invoice_date",
+            "label": "Invoice Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "due_date",
+            "label": "Due Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "subtotal",
+            "label": "Sub Total",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "igst",
+            "label": "IGST",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "total",
+            "label": "Total",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "advance",
+            "label": "Advance Paid",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "invoice_number": "SVE-7730",
+      "invoice_date": "2026-12-05",
+      "due_date": "2026-12-20",
+      "subtotal": 1240000,
+      "igst": 223200,
+      "total": 1463200,
+      "advance": null
+    },
+    "tables": {}
+  },
+  "file": "documents/dev-04-lakh-grouping.pdf",
+  "id": "dev-04-lakh-grouping",
+  "note": "Indian digit grouping and an ambiguous day/month date settled by a second date.",
+  "split": "dev"
+}

@@ -1,0 +1,307 @@
+{
+  "documentSchema": {
+    "documentType": "invoice",
+    "documentTypeLabel": "Invoice",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "invoice_number",
+            "label": "Invoice No",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "invoice_date",
+            "label": "Invoice Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "total",
+            "label": "Amount Payable",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "terms",
+            "label": "Payment Terms",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "description": "",
+            "id": "description",
+            "label": "Description",
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "quantity",
+            "label": "Qty",
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "rate",
+            "label": "Rate",
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "amount",
+            "label": "Amount",
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "description": "",
+        "id": "items",
+        "label": "Items"
+      }
+    ],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "invoice_number": "FX-3390",
+      "invoice_date": "2026-08-29",
+      "total": 31654,
+      "terms": "Net 30 days from invoice date"
+    },
+    "tables": {
+      "items": [
+        {
+          "description": "Hex bolt M6",
+          "quantity": 10,
+          "rate": 15,
+          "amount": 150
+        },
+        {
+          "description": "Hex bolt M7",
+          "quantity": 11,
+          "rate": 16,
+          "amount": 176
+        },
+        {
+          "description": "Hex bolt M8",
+          "quantity": 12,
+          "rate": 17,
+          "amount": 204
+        },
+        {
+          "description": "Hex bolt M9",
+          "quantity": 13,
+          "rate": 18,
+          "amount": 234
+        },
+        {
+          "description": "Hex bolt M10",
+          "quantity": 14,
+          "rate": 19,
+          "amount": 266
+        },
+        {
+          "description": "Hex bolt M11",
+          "quantity": 15,
+          "rate": 20,
+          "amount": 300
+        },
+        {
+          "description": "Hex bolt M12",
+          "quantity": 16,
+          "rate": 21,
+          "amount": 336
+        },
+        {
+          "description": "Hex bolt M13",
+          "quantity": 17,
+          "rate": 22,
+          "amount": 374
+        },
+        {
+          "description": "Hex bolt M14",
+          "quantity": 18,
+          "rate": 23,
+          "amount": 414
+        },
+        {
+          "description": "Hex bolt M15",
+          "quantity": 19,
+          "rate": 24,
+          "amount": 456
+        },
+        {
+          "description": "Hex bolt M16",
+          "quantity": 20,
+          "rate": 25,
+          "amount": 500
+        },
+        {
+          "description": "Hex bolt M17",
+          "quantity": 21,
+          "rate": 26,
+          "amount": 546
+        },
+        {
+          "description": "Hex bolt M18",
+          "quantity": 22,
+          "rate": 27,
+          "amount": 594
+        },
+        {
+          "description": "Hex bolt M19",
+          "quantity": 23,
+          "rate": 28,
+          "amount": 644
+        },
+        {
+          "description": "Hex bolt M20",
+          "quantity": 24,
+          "rate": 29,
+          "amount": 696
+        },
+        {
+          "description": "Hex bolt M21",
+          "quantity": 25,
+          "rate": 30,
+          "amount": 750
+        },
+        {
+          "description": "Hex bolt M22",
+          "quantity": 26,
+          "rate": 31,
+          "amount": 806
+        },
+        {
+          "description": "Hex bolt M23",
+          "quantity": 27,
+          "rate": 32,
+          "amount": 864
+        },
+        {
+          "description": "Hex bolt M24",
+          "quantity": 28,
+          "rate": 33,
+          "amount": 924
+        },
+        {
+          "description": "Hex bolt M25",
+          "quantity": 29,
+          "rate": 34,
+          "amount": 986
+        },
+        {
+          "description": "Hex bolt M26",
+          "quantity": 30,
+          "rate": 35,
+          "amount": 1050
+        },
+        {
+          "description": "Hex bolt M27",
+          "quantity": 31,
+          "rate": 36,
+          "amount": 1116
+        },
+        {
+          "description": "Hex bolt M28",
+          "quantity": 32,
+          "rate": 37,
+          "amount": 1184
+        },
+        {
+          "description": "Hex bolt M29",
+          "quantity": 33,
+          "rate": 38,
+          "amount": 1254
+        },
+        {
+          "description": "Hex bolt M30",
+          "quantity": 34,
+          "rate": 39,
+          "amount": 1326
+        },
+        {
+          "description": "Hex bolt M31",
+          "quantity": 35,
+          "rate": 40,
+          "amount": 1400
+        },
+        {
+          "description": "Hex bolt M32",
+          "quantity": 36,
+          "rate": 41,
+          "amount": 1476
+        },
+        {
+          "description": "Hex bolt M33",
+          "quantity": 37,
+          "rate": 42,
+          "amount": 1554
+        },
+        {
+          "description": "Hex bolt M34",
+          "quantity": 38,
+          "rate": 43,
+          "amount": 1634
+        },
+        {
+          "description": "Hex bolt M35",
+          "quantity": 39,
+          "rate": 44,
+          "amount": 1716
+        },
+        {
+          "description": "Hex bolt M36",
+          "quantity": 40,
+          "rate": 45,
+          "amount": 1800
+        },
+        {
+          "description": "Hex bolt M37",
+          "quantity": 41,
+          "rate": 46,
+          "amount": 1886
+        },
+        {
+          "description": "Hex bolt M38",
+          "quantity": 42,
+          "rate": 47,
+          "amount": 1974
+        },
+        {
+          "description": "Hex bolt M39",
+          "quantity": 43,
+          "rate": 48,
+          "amount": 2064
+        }
+      ]
+    }
+  },
+  "file": "documents/dev-08-two-page-invoice.pdf",
+  "id": "dev-08-two-page-invoice",
+  "note": "Thirty four rows over two pages; the totals are on page 2.",
+  "split": "dev"
+}

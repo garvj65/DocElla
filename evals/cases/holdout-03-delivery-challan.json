@@ -1,0 +1,119 @@
+{
+  "documentSchema": {
+    "documentType": "delivery_note",
+    "documentTypeLabel": "Delivery Challan",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "challan_number",
+            "label": "Challan No",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "challan_date",
+            "label": "Dated",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "vehicle",
+            "label": "Vehicle No",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "consignee",
+            "label": "Consignee",
+            "repeatable": false,
+            "required": false,
+            "valueType": "address"
+          },
+          {
+            "description": "",
+            "id": "packages",
+            "label": "Total Packages",
+            "repeatable": false,
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "driver_phone",
+            "label": "Driver Mobile",
+            "repeatable": false,
+            "required": false,
+            "valueType": "phone"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "description": "",
+            "id": "description",
+            "label": "Particulars",
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "quantity",
+            "label": "Quantity",
+            "required": false,
+            "valueType": "number"
+          }
+        ],
+        "description": "",
+        "id": "goods",
+        "label": "Goods"
+      }
+    ],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "challan_number": "DC/1187",
+      "challan_date": "2026-10-19",
+      "vehicle": "KA 05 MJ 7214",
+      "consignee": "Orchid Public School Ring Road Mysuru 570017",
+      "packages": 57,
+      "driver_phone": "90000 12345"
+    },
+    "tables": {
+      "goods": [
+        {
+          "description": "Classroom chairs",
+          "quantity": 40
+        },
+        {
+          "description": "Writing desks",
+          "quantity": 15
+        },
+        {
+          "description": "Notice boards",
+          "quantity": 2
+        }
+      ]
+    }
+  },
+  "file": "documents/holdout-03-delivery-challan.pdf",
+  "id": "holdout-03-delivery-challan",
+  "note": "Mostly identifiers and quantities, no money.",
+  "split": "holdout"
+}

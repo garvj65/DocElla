@@ -1,0 +1,132 @@
+{
+  "description": "Hindi and English on one bill.",
+  "documentSchema": {
+    "documentType": "invoice",
+    "documentTypeLabel": "Invoice",
+    "language": "hi",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "invoice_number",
+            "label": "बिल संख्या",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "invoice_date",
+            "label": "दिनांक",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "seller",
+            "label": "विक्रेता",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "customer",
+            "label": "ग्राहक",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "total",
+            "label": "कुल राशि",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "due_date",
+            "label": "Due Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "description": "",
+            "id": "description",
+            "label": "Description",
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "quantity",
+            "label": "Qty",
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "rate",
+            "label": "Rate",
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "amount",
+            "label": "Amount",
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "description": "",
+        "id": "items",
+        "label": "Items"
+      }
+    ],
+    "title": "Hindi and English bill"
+  },
+  "id": "hindi-bill",
+  "label": "Hindi and English bill",
+  "values": {
+    "fields": {
+      "invoice_number": "GK-2091",
+      "invoice_date": "2026-10-27",
+      "seller": "गुप्ता किराना भंडार",
+      "customer": "राम प्रसाद शर्मा",
+      "total": 4080,
+      "due_date": null
+    },
+    "tables": {
+      "items": [
+        {
+          "description": "Wheat flour 10 kg",
+          "quantity": 5,
+          "rate": 420,
+          "amount": 2100
+        },
+        {
+          "description": "Mustard oil 1 l",
+          "quantity": 12,
+          "rate": 165,
+          "amount": 1980
+        }
+      ]
+    }
+  }
+}

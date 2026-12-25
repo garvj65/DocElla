@@ -1,30 +1,65 @@
 # DocElla
 
-DocElla 1.0.0 is an end-to-end document-intelligence workspace for turning business documents into reviewable structured data and reviewed PDFs.
+DocElla reads a business document, pulls out its fields and tables, and checks every value against the page before a person signs it off. If the extracted total is really the subtotal, it says so and marks the right figure on the document.
 
-It supports three workflows:
+![An invoice whose extracted total is wrong. DocElla marks the real total on the page and labels the field as a conflict.](docs/images/wrong-total.png)
 
-- **Extract:** upload a supported business document, discover its structure, extract fields and tables, inspect grounded evidence, edit the result, validate it, and export reviewed JSON.
-- **Template review:** extract a text-based PDF into a registered fixed schema, review and edit its values, and generate a reviewed PDF.
-- **Create PDF:** complete a schema-driven web form and generate an editable or flattened PDF from a trusted server-side template.
+## Try it without an API key
 
-The project is a TypeScript monorepo built with React/Vite, Express, shared Zod contracts, Groq structured outputs, deterministic local grounding, PDF.js text extraction, optional Azure Document Intelligence OCR/layout, and pdf-lib PDF generation.
+```sh
+git clone https://github.com/garvj65/DocElla.git
+cd DocElla
+npm ci
+npm run build
+DEMO_MODE=true NODE_ENV=production FRONTEND_ORIGIN=http://localhost:3001 npm start -w @docella/backend
+```
 
-> **Evaluation:** for the shortest path through the product, see [docs/EVALUATOR_GUIDE.md](docs/EVALUATOR_GUIDE.md).
+On Windows PowerShell, replace the last line with:
 
-## What DocElla demonstrates
+```powershell
+$env:DEMO_MODE="true"; $env:NODE_ENV="production"; $env:FRONTEND_ORIGIN="http://localhost:3001"; npm start -w @docella/backend
+```
 
-DocElla is intentionally more than a prompt-to-JSON demo. The implementation includes explicit trust boundaries and recovery paths around document ingestion, model output, review, and PDF generation:
+Open `http://localhost:3001` and pick a sample. In demo mode the extracted answers are written in advance, and one is wrong on purpose. Reading the PDF, checking the answers and marking the page all run live. To use your own files, add a Groq key as described in [Local setup](#local-setup).
 
-- validated multi-format upload boundaries and memory-only document handling
-- local PDF.js extraction with optional OCR/layout for scanned and non-PDF formats
-- bounded generic schema discovery with provider fallbacks and local validation
-- strict, batched value extraction against generated JSON Schemas
-- deterministic evidence grounding rather than model-authored citations
-- editable human review with validation before export/generation
-- trusted server-side PDF templates with editable and flattened output
-- privacy-safe structured logging, rate limits, cancellation, timeouts, and safe provider diagnostics
-- automated formatting, lint, type, test, release-build, and production-container gates
+## How well the checking works
+
+A model's mistakes are only dangerous when nobody notices them, so the evaluation measures that. It takes 23 invented documents with known answers, puts wrong values into them (a changed digit, a value from another field, an invented value, amounts swapped between rows) and counts how many DocElla refuses to verify.
+
+|                                              | Version 1.0 | Version 1.1 |
+| -------------------------------------------- | ----------- | ----------- |
+| Wrong values flagged, 10 held-out documents  | 82 of 122   | 120 of 122  |
+| Right values accepted, 10 held-out documents | 57 of 68    | 66 of 68    |
+| Wrong values flagged, all 23 documents       | 182 of 253  | 241 of 253  |
+| Right values accepted, all 23 documents      | 118 of 144  | 139 of 144  |
+
+Run it with `npm run eval:grounding`. It needs no key. [evals/README.md](evals/README.md) explains the method and its limits, and has a second test that scores the live model.
+
+Known misses: two values of the same kind inside running text with no label beside them (10 of the 12 missed values), and Hindi text from PDFs that leave out some vowel signs, which goes to a person for review.
+
+## What it does
+
+- **Extract:** upload a document, find its structure, extract fields and tables, inspect the evidence, edit, validate and export JSON.
+- **Template review:** extract a text PDF into a fixed schema, review it and generate a finished PDF.
+- **Create PDF:** fill in a form and get an editable or flattened PDF from a trusted template.
+
+It is a TypeScript monorepo: React and Vite, Express, shared Zod contracts, Groq structured outputs, PDF.js, optional Azure Document Intelligence for scans, and pdf-lib.
+
+## How a value gets its status
+
+1. PDF.js text is rebuilt into lines and cells with their position on the page.
+2. The field's label is looked up on the page, and the value beside or under it is read.
+3. The extracted value is compared with that one.
+
+| Status   | Meaning                                                                                 |
+| -------- | --------------------------------------------------------------------------------------- |
+| Verified | The value is in the document. If its label was found, it is the value at that label.    |
+| Conflict | The label shows a different value, or the document gives two.                           |
+| Review   | The value was not found, a date can be read two ways, or the PDF hides some characters. |
+| Missing  | The document has no value for this field.                                               |
+| Low OCR  | The value matches, but the scan was hard to read.                                       |
+
+A table row is verified only when its cells sit on the same line. No model takes part in any of this.
 
 ## Supported inputs
 
@@ -210,7 +245,7 @@ See [SECURITY.md](SECURITY.md), [docs/GENERIC_EXTRACTION.md](docs/GENERIC_EXTRAC
 Required backend variables:
 
 - `FRONTEND_ORIGIN`
-- `GROQ_API_KEY`
+- `GROQ_API_KEY`, unless `DEMO_MODE=true`
 
 Optional OCR/layout variables, configured together:
 
@@ -261,7 +296,11 @@ npm run smoke:groq -w @docella/backend
 npm run smoke:mocked -w @docella/backend
 npm run smoke:pdf-generation -w @docella/backend
 npm run smoke:production -w @docella/backend
+npm run eval:grounding
+npm run check:browser
 ```
+
+`check:browser` needs `CHROME_PATH` and drives the production build in demo mode through a real browser.
 
 `verify:release` builds all workspaces, verifies the frontend production bundle, and runs the compiled same-origin production smoke without contacting Groq. Pull requests and pushes to `main` also run the production Docker build, startup, health, frontend, and non-root checks in GitHub Actions.
 
@@ -291,9 +330,12 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for provider-neutral deployment ins
 - Generic schemas support flat primitive fields and flat repeated tables, not arbitrary nested objects.
 - Generic extraction depends on model/provider reliability; local validation and fallbacks reduce failure modes but do not guarantee extraction success for every document.
 - Legacy Office binaries, password-protected files, audio, video, executables, and proprietary binary formats are outside the supported boundary.
-- Source evidence is shown as bounded snippets and locations; full visual coordinate highlighting is not implemented.
+- Evidence is marked on the page for PDFs and images. Office and HTML files show it as text.
+- Two values of the same kind inside running text, with no label beside them, can still be swapped without being noticed.
+- Some PDFs leave out Hindi vowel signs. DocElla detects this and asks for review, but it cannot restore them.
+- The evaluation documents are invented and printed from Chrome. Real scans and other PDF writers may behave differently.
 - Rate limits are process-local and are not distributed across replicas.
-- Grounding verifies textual support, not factual correctness.
+- Grounding compares values with the document. It cannot tell whether the document itself is right.
 - Standard PDF appearance fonts may reject unsupported characters safely.
 
 ## Workspace structure
@@ -306,8 +348,4 @@ packages/schemas Shared definitions, generic contracts, and runtime Zod builders
 
 ## Project status
 
-**DocElla 1.0.0 is the final submission build.**
-
-The implementation is complete within the scope above and is suitable for local or Docker-based evaluation. Automated repository gates cover formatting, linting, TypeScript, tests, release artifacts, production container startup, health checks, frontend delivery, and non-root execution.
-
-A hosted multi-user SaaS deployment is intentionally outside this project scope; production-hardening items such as authentication, tenant isolation, persistent storage, distributed queues, and distributed rate limiting are documented as explicit future boundaries rather than hidden assumptions.
+Version 1.1.0. It runs locally or in Docker as one process. Accounts, storage, a job queue and rate limits shared between servers are outside its scope.

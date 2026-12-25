@@ -240,6 +240,17 @@ const locationLabel = (evidence: GenericEvidenceAnchor): string => {
   }
 };
 
+const summariseWarnings = (
+  warnings: GenericDocumentExtractionResult["warnings"],
+): readonly { readonly count: number; readonly message: string }[] => {
+  const counts = new Map<string, number>();
+  for (const { message } of warnings) counts.set(message, (counts.get(message) ?? 0) + 1);
+  return [...counts].map(([message, count]) => ({ count, message }));
+};
+
+const counted = (count: number, noun: string): string =>
+  `${String(count)} ${noun}${count === 1 ? "" : "s"}`;
+
 export function GenericDocumentReview({
   file,
   onStartOver,
@@ -255,7 +266,7 @@ export function GenericDocumentReview({
     [result.schema],
   );
   const [values, setValues] = useState<MutableDocumentValues>(() => cloneValues(result.values));
-  const [selectedEvidence, setSelectedEvidence] = useState<GenericEvidenceAnchor | undefined>();
+  const [selectedEvidence, setSelectedEvidence] = useState<readonly GenericEvidenceAnchor[]>([]);
   const [validationState, setValidationState] = useState<"idle" | "valid" | "invalid">("idle");
   const fieldCount = result.schema.sections.reduce(
     (total, section) => total + section.fields.length,
@@ -345,8 +356,8 @@ export function GenericDocumentReview({
             <p className="mt-1 text-sm text-slate-500">
               {result.schema.documentTypeLabel} · {String(result.document.contentUnitCount)}{" "}
               {result.document.contentUnit}
-              {result.document.contentUnitCount === 1 ? "" : "s"} · {String(fieldCount)} fields ·{" "}
-              {String(tableCount)} tables
+              {result.document.contentUnitCount === 1 ? "" : "s"} · {counted(fieldCount, "field")} ·{" "}
+              {counted(tableCount, "table")}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -384,21 +395,21 @@ export function GenericDocumentReview({
         </div>
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(320px,0.86fr)_minmax(0,1.14fr)]">
-        <div className="xl:sticky xl:top-4 xl:self-start">
-          <DocumentPreview
-            {...(selectedEvidence === undefined ? {} : { evidence: selectedEvidence })}
-            file={file}
-          />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(320px,0.86fr)_minmax(0,1.14fr)]">
+        <div className="min-w-0 xl:sticky xl:top-4 xl:self-start">
+          <DocumentPreview evidence={selectedEvidence} file={file} />
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {result.warnings.length > 0 ? (
             <section className="enterprise-panel border-amber-200 bg-amber-50 px-4 py-3">
               <h2 className="text-sm font-semibold text-amber-950">Review summary</h2>
               <ul className="mt-2 space-y-1 text-sm text-amber-900">
-                {result.warnings.slice(0, 5).map((warning, index) => (
-                  <li key={`${warning.code}-${String(index)}`}>{warning.message}</li>
+                {summariseWarnings(result.warnings).map(({ count, message }) => (
+                  <li key={message}>
+                    {message}
+                    {count === 1 ? "" : ` (${String(count)} times)`}
+                  </li>
                 ))}
               </ul>
             </section>
@@ -443,7 +454,7 @@ export function GenericDocumentReview({
                           }
                           type="button"
                           onClick={() => {
-                            setSelectedEvidence(evidence);
+                            setSelectedEvidence(review?.evidence ?? []);
                           }}
                         >
                           <ReviewStatusChip edited={edited} status={review?.status ?? "missing"} />
@@ -457,6 +468,9 @@ export function GenericDocumentReview({
                         }}
                         value={current}
                       />
+                      {review?.message === undefined || edited ? null : (
+                        <p className="mt-1 text-xs leading-5 text-amber-900">{review.message}</p>
+                      )}
                       {field.description.length > 0 ? (
                         <p className="mt-1 text-xs leading-5 text-slate-500">{field.description}</p>
                       ) : null}
@@ -479,7 +493,8 @@ export function GenericDocumentReview({
                   <div>
                     <h2 className="text-sm font-semibold text-slate-950">{table.label}</h2>
                     <p className="mt-1 text-xs text-slate-500">
-                      {String(rows.length)} rows · {table.description}
+                      {counted(rows.length, "row")}
+                      {table.description.length > 0 ? ` · ${table.description}` : ""}
                     </p>
                   </div>
                   <button
@@ -489,13 +504,18 @@ export function GenericDocumentReview({
                     title={evidence === undefined ? "No source evidence" : locationLabel(evidence)}
                     type="button"
                     onClick={() => {
-                      setSelectedEvidence(evidence);
+                      setSelectedEvidence(review?.evidence ?? []);
                     }}
                   >
                     <ReviewStatusChip edited={edited} status={review?.status ?? "missing"} />
                   </button>
                 </div>
-                <div className="overflow-x-auto">
+                {review?.message === undefined || edited ? null : (
+                  <p className="border-b border-slate-200 bg-amber-50 px-4 py-2 text-xs leading-5 text-amber-900">
+                    {review.message}
+                  </p>
+                )}
+                <div className="relative overflow-x-auto">
                   <table className="w-full border-collapse text-left text-sm">
                     <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                       <tr>

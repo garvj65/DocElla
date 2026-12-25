@@ -1,0 +1,74 @@
+{
+  "documentSchema": {
+    "documentType": "receipt",
+    "documentTypeLabel": "Rent Receipt",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "receipt_number",
+            "label": "Receipt No",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "receipt_date",
+            "label": "Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "tenant",
+            "label": "Received From",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "rent",
+            "label": "Rent Amount",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "deposit",
+            "label": "Deposit Held",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "receipt_number": "RR-61",
+      "receipt_date": "2026-12-16",
+      "tenant": "Nikhil Bose",
+      "rent": 24500,
+      "deposit": 100000
+    },
+    "tables": {}
+  },
+  "file": "documents/holdout-10-rent-receipt.pdf",
+  "id": "holdout-10-rent-receipt",
+  "conflict": ["rent"],
+  "note": "The document contradicts itself: the summary and the stub disagree on the rent.",
+  "split": "holdout"
+}

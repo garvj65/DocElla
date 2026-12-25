@@ -19,7 +19,9 @@ import { createExtractRouter } from "./routes/extract.js";
 import { createGenericExtractRouter } from "./routes/extract-generic.js";
 import { createGeneratePdfRouter } from "./routes/generate-pdf.js";
 import { createHealthRouter } from "./routes/health.js";
+import { createSamplesRouter } from "./routes/samples.js";
 import { createSchemaRouter } from "./routes/schemas.js";
+import type { SampleLibrary } from "./samples/sample-library.js";
 
 export interface CreateAppOptions {
   readonly environment: Environment;
@@ -28,6 +30,7 @@ export interface CreateAppOptions {
   readonly genericExtractionService?: GenericDocumentExtractionService;
   readonly pdfGenerationService: PdfGenerationService;
   readonly logger: Logger;
+  readonly sampleLibrary?: SampleLibrary;
   readonly uploadLimits?: Partial<ExtractionLimits>;
 }
 
@@ -38,6 +41,7 @@ export const createApp = ({
   genericExtractionService,
   pdfGenerationService,
   logger,
+  sampleLibrary,
   uploadLimits,
 }: CreateAppOptions): Express => {
   const app = express();
@@ -49,7 +53,17 @@ export const createApp = ({
 
   app.use(requestContext);
   app.use(createHttpLogger(logger));
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          // The document being reviewed is shown from memory, at a blob address.
+          "img-src": ["'self'", "data:", "blob:"],
+          "worker-src": ["'self'"],
+        },
+      },
+    }),
+  );
   app.use(
     cors({
       allowedHeaders: ["Content-Type", "X-Request-Id"],
@@ -95,6 +109,9 @@ export const createApp = ({
   );
   app.use("/api/health", createHealthRouter());
   app.use("/api/schemas", createSchemaRouter());
+  if (sampleLibrary !== undefined) {
+    app.use("/api/samples", createSamplesRouter({ environment, library: sampleLibrary }));
+  }
   app.use("/api", notFound);
 
   if (environment.nodeEnv === "production") {

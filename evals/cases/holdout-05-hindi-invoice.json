@@ -1,0 +1,133 @@
+{
+  "documentSchema": {
+    "documentType": "invoice",
+    "documentTypeLabel": "चालान",
+    "language": "hi",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "invoice_number",
+            "label": "चालान संख्या",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "invoice_date",
+            "label": "तारीख",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "buyer",
+            "label": "खरीदार",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "address",
+            "label": "पता",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "tax",
+            "label": "कर",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "total",
+            "label": "कुल योग",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "phone",
+            "label": "फ़ोन",
+            "repeatable": false,
+            "required": false,
+            "valueType": "phone"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "description": "",
+            "id": "description",
+            "label": "विवरण",
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "quantity",
+            "label": "मात्रा",
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "amount",
+            "label": "राशि",
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "description": "",
+        "id": "items",
+        "label": "सामान"
+      }
+    ],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "invoice_number": "VS-644",
+      "invoice_date": "2026-11-17",
+      "buyer": "मोहन लाल वर्मा",
+      "address": "गांधी मार्ग, जयपुर",
+      "tax": 540,
+      "total": 5040,
+      "phone": null
+    },
+    "tables": {
+      "items": [
+        {
+          "description": "सूती कपड़ा",
+          "quantity": 6,
+          "amount": 3000
+        },
+        {
+          "description": "ऊनी शॉल",
+          "quantity": 3,
+          "amount": 1500
+        }
+      ]
+    }
+  },
+  "file": "documents/holdout-05-hindi-invoice.pdf",
+  "id": "holdout-05-hindi-invoice",
+  "note": "Hindi throughout, with Devanagari digits in the table.",
+  "split": "holdout"
+}

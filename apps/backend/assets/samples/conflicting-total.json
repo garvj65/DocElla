@@ -1,0 +1,54 @@
+{
+  "description": "Page 1 and page 2 disagree about the total.",
+  "documentSchema": {
+    "documentType": "invoice",
+    "documentTypeLabel": "Invoice",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "invoice_number",
+            "label": "Invoice No",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "invoice_date",
+            "label": "Invoice Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "total",
+            "label": "Invoice Total",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": "Two different totals"
+  },
+  "id": "conflicting-total",
+  "label": "Two different totals",
+  "values": {
+    "fields": {
+      "invoice_number": "HR-118",
+      "invoice_date": "2026-07-22",
+      "total": 11800
+    },
+    "tables": {}
+  }
+}

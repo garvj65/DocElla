@@ -38,6 +38,13 @@ textarea {
   font: inherit;
 }
 
+.enterprise-panel {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  min-width: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

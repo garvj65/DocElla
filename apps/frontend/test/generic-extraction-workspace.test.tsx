@@ -7,6 +7,13 @@ import type { GenericDocumentApi } from "../src/api/generic-document-api";
 import { GenericExtractionWorkspace } from "../src/features/generic-extraction/generic-extraction-workspace";
 import { genericDocumentResult } from "./support/generic-document";
 
+// jsdom cannot draw a PDF. The page preview has its own test, and the real renderer is
+// checked in a browser by scripts/browser-check.mjs.
+vi.mock("../src/features/generic-extraction/pdf-renderer", () => ({
+  isCancelledRender: () => false,
+  loadPdf: () => new Promise(() => undefined),
+}));
+
 const validPdf = () =>
   new File(["%PDF-1.7\nInvoice INV-1001"], "invoice.pdf", {
     type: "application/pdf",
@@ -88,5 +95,64 @@ describe("generic extraction workspace", () => {
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/not configured/i));
     expect(screen.getByRole("alert")).toHaveTextContent("req_layout_1");
     expect(screen.getByRole("alert")).not.toHaveTextContent("raw provider detail");
+  });
+
+  it("offers sample documents and analyses the chosen one", async () => {
+    const api: GenericDocumentApi = {
+      extract: vi.fn(() => Promise.resolve(genericDocumentResult)),
+    };
+    const sampleFile = validPdf();
+    const samplesApi = {
+      list: vi.fn(() =>
+        Promise.resolve({
+          mode: "demo" as const,
+          samples: [
+            {
+              description: "One answer is wrong on purpose.",
+              filename: "gst-invoice.pdf",
+              id: "gst-invoice",
+              label: "GST invoice",
+            },
+          ],
+        }),
+      ),
+      load: vi.fn(() => Promise.resolve(sampleFile)),
+    };
+
+    render(<GenericExtractionWorkspace api={api} samplesApi={samplesApi} />);
+    expect(await screen.findByText(/no model is called/iu)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /GST invoice/u }));
+
+    expect(await screen.findByRole("heading", { name: "Invoice INV-1001" })).toBeInTheDocument();
+    expect(api.extract).toHaveBeenCalledWith(expect.objectContaining({ file: sampleFile }));
+  });
+
+  it("stays usable when the sample list cannot be loaded", async () => {
+    const samplesApi = {
+      list: vi.fn(() => Promise.reject(new Error("offline"))),
+      load: vi.fn(),
+    };
+    render(<GenericExtractionWorkspace api={{ extract: vi.fn() }} samplesApi={samplesApi} />);
+
+    await waitFor(() => expect(samplesApi.list).toHaveBeenCalled());
+    expect(screen.getByLabelText(/Drop a document here/iu)).toBeInTheDocument();
+    expect(screen.queryByText(/Try a sample/iu)).not.toBeInTheDocument();
+  });
+
+  it("explains that demo mode reads only the samples", async () => {
+    const api: GenericDocumentApi = {
+      extract: vi.fn(() =>
+        Promise.reject(
+          new FrontendApiError({ code: "DEMO_MODE_SAMPLES_ONLY", message: "raw", status: 422 }),
+        ),
+      ),
+    };
+    render(<GenericExtractionWorkspace api={api} />);
+    await userEvent.upload(screen.getByLabelText(/Drop a document here/iu), validPdf());
+    await userEvent.click(await screen.findByRole("button", { name: "Analyze document" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(/demo mode reads only the samples/iu),
+    );
   });
 });

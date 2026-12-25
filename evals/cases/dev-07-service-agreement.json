@@ -1,0 +1,82 @@
+{
+  "documentSchema": {
+    "documentType": "contract",
+    "documentTypeLabel": "Contract",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "client",
+            "label": "Client",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "provider",
+            "label": "Service Provider",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "start_date",
+            "label": "Start Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "monthly_fee",
+            "label": "Monthly Fee",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "notice_days",
+            "label": "Notice Period",
+            "repeatable": false,
+            "required": false,
+            "valueType": "number"
+          },
+          {
+            "description": "",
+            "id": "liability_cap",
+            "label": "Liability Cap",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "client": "Bluefin Logistics Private Limited",
+      "provider": "Asha Menon Consulting",
+      "start_date": "2026-10-15",
+      "monthly_fee": 95000,
+      "notice_days": 45,
+      "liability_cap": null
+    },
+    "tables": {}
+  },
+  "file": "documents/dev-07-service-agreement.pdf",
+  "id": "dev-07-service-agreement",
+  "note": "Values sit inside sentences, with no label next to them.",
+  "split": "dev"
+}

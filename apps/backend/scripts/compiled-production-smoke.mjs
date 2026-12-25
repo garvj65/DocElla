@@ -53,7 +53,7 @@ const health = await request(app).get("/api/health").expect(200);
 assert.deepEqual(health.body.data, {
   service: "DocElla API",
   status: "ok",
-  version: "1.0.0",
+  version: "1.1.0",
 });
 assert.equal(health.headers["cache-control"], "no-store");
 

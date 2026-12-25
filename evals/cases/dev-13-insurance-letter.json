@@ -1,0 +1,82 @@
+{
+  "documentSchema": {
+    "documentType": "letter",
+    "documentTypeLabel": "Insurance Letter",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "policy_number",
+            "label": "Policy Number",
+            "repeatable": false,
+            "required": false,
+            "valueType": "identifier"
+          },
+          {
+            "description": "",
+            "id": "holder",
+            "label": "Policy Holder",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "renewal_date",
+            "label": "Renewal Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "sum_insured",
+            "label": "Sum Insured",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "premium",
+            "label": "Annual Premium",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "claim_limit",
+            "label": "Claim Limit",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "policy_number": "HLT-884-2093",
+      "holder": "Suresh Pillai",
+      "renewal_date": "2027-02-01",
+      "sum_insured": 1000000,
+      "premium": 18750,
+      "claim_limit": null
+    },
+    "tables": {}
+  },
+  "file": "documents/dev-13-insurance-letter.pdf",
+  "id": "dev-13-insurance-letter",
+  "note": "A short table of labelled facts under a page of prose.",
+  "split": "dev"
+}

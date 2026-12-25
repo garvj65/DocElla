@@ -1,0 +1,82 @@
+{
+  "documentSchema": {
+    "documentType": "letter",
+    "documentTypeLabel": "Offer Letter",
+    "language": "en",
+    "schemaVersion": 1,
+    "sections": [
+      {
+        "description": "",
+        "fields": [
+          {
+            "description": "",
+            "id": "candidate",
+            "label": "Candidate",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "role",
+            "label": "Role",
+            "repeatable": false,
+            "required": false,
+            "valueType": "text"
+          },
+          {
+            "description": "",
+            "id": "joining_date",
+            "label": "Joining Date",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "reply_by",
+            "label": "Reply By",
+            "repeatable": false,
+            "required": false,
+            "valueType": "date"
+          },
+          {
+            "description": "",
+            "id": "annual_salary",
+            "label": "Annual Salary",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          },
+          {
+            "description": "",
+            "id": "joining_bonus",
+            "label": "Joining Bonus",
+            "repeatable": false,
+            "required": false,
+            "valueType": "currency"
+          }
+        ],
+        "id": "main",
+        "label": "Main"
+      }
+    ],
+    "tables": [],
+    "title": null
+  },
+  "expected": {
+    "fields": {
+      "candidate": "Ishita Kulkarni",
+      "role": "Quality Analyst",
+      "joining_date": "2027-01-18",
+      "reply_by": "2026-12-28",
+      "annual_salary": 720000,
+      "joining_bonus": 50000
+    },
+    "tables": {}
+  },
+  "file": "documents/dev-12-offer-letter.pdf",
+  "id": "dev-12-offer-letter",
+  "note": "Prose with two dates and two amounts.",
+  "split": "dev"
+}

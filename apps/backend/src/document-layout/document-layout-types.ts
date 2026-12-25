@@ -48,6 +48,10 @@ export interface DocumentLayoutTextBlock {
   readonly spans: readonly DocumentLayoutSpan[];
 }
 
+export interface DocumentLayoutLine extends DocumentLayoutTextBlock {
+  readonly segments: readonly DocumentLayoutTextBlock[];
+}
+
 export interface DocumentLayoutTableCell {
   readonly columnIndex: number;
   readonly columnSpan: number;
@@ -71,6 +75,8 @@ export interface DocumentLayoutResult {
   readonly content: string;
   readonly contentUnit: GenericContentUnit;
   readonly contentUnitCount: number;
+  // Visual rows, split into cells at wide gaps. Only the local PDF provider reports them.
+  readonly lines?: readonly DocumentLayoutLine[];
   readonly paragraphs: readonly DocumentLayoutTextBlock[];
   readonly provider: "azure-document-intelligence" | "pdfjs";
   readonly sourceFormat: GenericSourceFormat;
